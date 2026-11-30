@@ -3,12 +3,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400;600&display=swap">
 <style>
-/* Phase 1 v5 — SPEC.md v2.1. Screen 1: Character Journey | Beats | Scripts. Screen 2: Beats | Connections | Dramaturgy Agent. */
+/* Phase 1 v7. Screen 1: Character Journey | Beats | Scripts. Screen 2: Character Journey | Beats | Connections, Dramaturgy Agent as a collapsible chat panel.
+   The script typeface is used only inside the Scripts pane (script sheet and Backstory note). One accent colour; colour marks state, not identity. */
 :root{
   --paper:#eef0ee; --sheet:#fbfbfa; --ink:#1e2226; --muted:#5f666d; --faint:#959ca3; --rule:#d7dad7;
   --accent:#2b5a83; --accent-ink:#ffffff; --accent-soft:#dbe6f0;
-  --ok:#2c7a4c; --warn:#a85418; --danger:#ad2a22;
-  --c0:#2b5a83; --c1:#2c7a4c; --c2:#c0571b; --c3:#7d5fb0; --c4:#187c88; --c5:#aa3a62; --c6:#8a6d12; --c7:#4f5b66; --cx:#959ca3;
+  --ok:#2c7a4c; --warn:#a85418; --danger:#ad2a22; --c6:#8a6d12;
   --shadow:0 6px 24px rgba(20,30,40,.14);
   --f-script:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif;
   --f-ui:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
@@ -17,16 +17,14 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --paper:#15181b; --sheet:#1d2125; --ink:#e6e8ea; --muted:#a5adb5; --faint:#78808a; --rule:#323840;
   --accent:#7fb0dc; --accent-ink:#0f1a24; --accent-soft:#233548;
-  --ok:#6cc392; --warn:#e3965c; --danger:#ef7d74;
-  --c0:#7fb0dc; --c1:#6cc392; --c2:#e9935a; --c3:#ad92dc; --c4:#60c4ce; --c5:#e878a0; --c6:#d6b54a; --c7:#9aa6b2; --cx:#78808a;
+  --ok:#6cc392; --warn:#e3965c; --danger:#ef7d74; --c6:#d6b54a;
   --shadow:0 6px 24px rgba(0,0,0,.45);
   color-scheme:dark;
 }}
 :root[data-theme="dark"]{
   --paper:#15181b; --sheet:#1d2125; --ink:#e6e8ea; --muted:#a5adb5; --faint:#78808a; --rule:#323840;
   --accent:#7fb0dc; --accent-ink:#0f1a24; --accent-soft:#233548;
-  --ok:#6cc392; --warn:#e3965c; --danger:#ef7d74;
-  --c0:#7fb0dc; --c1:#6cc392; --c2:#e9935a; --c3:#ad92dc; --c4:#60c4ce; --c5:#e878a0; --c6:#d6b54a; --c7:#9aa6b2; --cx:#78808a;
+  --ok:#6cc392; --warn:#e3965c; --danger:#ef7d74; --c6:#d6b54a;
   --shadow:0 6px 24px rgba(0,0,0,.45);
   color-scheme:dark;
 }
@@ -43,30 +41,25 @@ button.ghost:hover{color:var(--ink);border-color:var(--rule)}
 button.danger{color:var(--danger)}
 button.armed{background:var(--danger);color:#fff;border-color:var(--danger)}
 button.sm{font-size:12px;padding:1px 8px}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-input[type=text],textarea,select{background-color:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:6px 10px;width:100%}
-select{appearance:none;-webkit-appearance:none;padding-right:36px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23808890' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:14px 14px}
-.chev{display:block;flex:0 0 auto;transition:transform .15s}
 button.x{border:0;background:transparent;color:var(--faint);padding:2px 6px;line-height:1;font-size:12px;border-radius:4px;flex:0 0 auto}
 button.x:hover{color:var(--danger);background:var(--paper)}
-button.link{border:0;background:transparent;padding:2px 0;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
-button.link:hover{color:var(--ink)}
-button.link.danger{color:var(--danger)}
+button.x.armed{color:#fff;background:var(--danger)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=text],textarea,select{background-color:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:6px 10px;width:100%}
 textarea{resize:vertical}
+select{appearance:none;-webkit-appearance:none;padding-right:36px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23808890' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:14px 14px}
+.chev{display:block;flex:0 0 auto;transition:transform .15s}
 #root{height:100%}
 .center{height:100%;display:grid;place-items:center;padding:24px 16px;text-align:center}
-.center h1{font-family:var(--f-script);font-weight:600;font-size:22px;margin:0 0 6px}
+.center h1{font-weight:600;font-size:20px;margin:0 0 6px}
 .center p{color:var(--muted);margin:0}
 .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 .muted{color:var(--muted)}
 .empty{color:var(--faint);padding:12px;margin:0;font-size:13px}
 .banner{padding:8px 16px;font-weight:500;text-align:center}
 .banner.danger{background:var(--danger);color:#fff}
-.narrow-note{display:none;padding:8px 16px;background:var(--accent-soft);color:var(--ink);font-size:13px}
-@media (max-width:1100px){.narrow-note{display:block}}
 #toast{position:fixed;z-index:90;background:var(--ink);color:var(--paper);padding:6px 12px;border-radius:6px;font-size:13px;pointer-events:none;opacity:0;transition:opacity .15s}
 #toast.on{opacity:1}
-.k0{--hc:var(--c0)}.k1{--hc:var(--c1)}.k2{--hc:var(--c2)}.k3{--hc:var(--c3)}.k4{--hc:var(--c4)}.k5{--hc:var(--c5)}.k6{--hc:var(--c6)}.k7{--hc:var(--c7)}.kx{--hc:var(--cx)}
 
 /* code entry */
 .entry{max-width:340px;margin:0 auto;display:grid;gap:12px;text-align:left}
@@ -78,122 +71,90 @@ textarea{resize:vertical}
 .wrap{height:100%;display:flex;flex-direction:column}
 .top{display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--rule);background:var(--sheet)}
 .top .spacer{flex:1}
-.top .title{font-family:var(--f-script);font-weight:600}
+.top .title{font-weight:600;font-size:13px}
 .stabs{display:inline-flex}
 .stabs button{border-radius:0;margin-left:-1px;position:relative;padding:5px 14px}
 .stabs button:first-child{border-radius:6px 0 0 6px;margin-left:0}
 .stabs button:last-child{border-radius:0 6px 6px 0}
 .stabs button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.stabs .dot{position:absolute;top:3px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.stabs .dot,.fab .dot{position:absolute;top:3px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
 .startbar{display:flex;align-items:center;justify-content:center;padding:10px;background:var(--accent-soft);border-bottom:1px solid var(--rule)}
-.stage{flex:1;min-height:0;display:grid;gap:12px;padding:12px 16px}
-.stage.collect{grid-template-columns:minmax(200px,20%) minmax(260px,25%) minmax(0,1fr)}
-.stage.connect{grid-template-columns:minmax(240px,22%) minmax(0,1fr) minmax(300px,25%)}
+.stage{flex:1;min-height:0;display:grid;gap:12px;padding:12px 16px;position:relative}
+.stage.collect,.stage.connect{grid-template-columns:minmax(180px,17%) minmax(280px,26%) minmax(0,1fr)}
 .pane{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden}
 .pane-h{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--rule);min-height:42px}
 .pane-h h2{font-size:13px;margin:0;font-weight:600;letter-spacing:.02em}
 .pane-h .spacer{flex:1}
-.pane-h .sub{font-family:var(--f-script);font-size:14px;color:var(--muted)}
 .pane-b{flex:1;min-height:0;overflow:auto}
-.tgl{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;cursor:pointer}
-.tgl input{width:auto}
 
 /* Character Journey */
-.jlist{list-style:none;margin:0;padding:8px;display:grid;gap:6px}
-.jrow{background:var(--paper);border:1px solid var(--rule);border-radius:6px}
-.jrow.on{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--ink)}
-.jhead{display:flex;align-items:center;gap:2px;padding-right:6px}
-.jopen{flex:1;min-width:0;text-align:left;border:0;background:transparent;padding:9px 8px 9px 12px;border-radius:6px}
-.jopen:hover{border:0}
-.jt{font-family:var(--f-script);font-size:14px;line-height:1.35}
-.jrow.absent .jt{color:var(--faint)}
-.tog{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--muted);padding:6px 10px;border-radius:6px;flex:0 0 auto}
-.tog:hover{background:var(--sheet);color:var(--ink);border:0}
-.tog[aria-expanded="true"] .chev{transform:rotate(180deg)}
-.tog .cnt{font-family:var(--f-mono);font-size:11px}
-.jdots{display:flex;gap:4px;flex-wrap:wrap;padding:0 12px 10px}
-button.bchip{border:0;cursor:pointer}
+.jlist{list-style:none;margin:0;padding:8px;display:grid;gap:4px}
+.jrow{width:100%;text-align:left;border:1px solid transparent;background:transparent;border-radius:6px;padding:8px 12px;font-size:13px;line-height:1.4}
+.jrow:hover{background:var(--paper);border-color:var(--rule)}
+.jrow.on{background:var(--paper);border-color:var(--ink);box-shadow:inset 3px 0 0 var(--ink)}
+.jrow.absent{color:var(--faint)}
+.jrow.bs{margin-bottom:6px}
+.jsep{height:1px;background:var(--rule);margin:2px 4px 6px}
 
-/* Beats pane */
-.bwrap{padding:8px 10px 24px;display:grid;gap:6px;align-content:start}
-.bsec{font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--muted);margin:8px 2px 0}
-.bsec:first-child{margin-top:2px}
-.bchip{display:inline-block;font-family:var(--f-mono);font-size:11px;font-weight:600;line-height:18px;padding:0 6px;border-radius:4px;background:var(--hc);color:var(--sheet);user-select:none;-webkit-user-select:none;white-space:nowrap;flex:0 0 auto}
-.bchip.hollow{background:transparent;color:var(--hc);box-shadow:inset 0 0 0 1px var(--hc)}
-.bt{border:1px solid var(--rule);border-left:3px solid var(--hc);border-radius:6px;background:var(--paper);cursor:pointer}
-.bt:hover,.bt.hov{border-color:var(--muted);border-left-color:var(--hc)}
-.bt.open{background:var(--sheet);border-color:var(--ink);border-left-color:var(--hc);cursor:default}
-.bt.oncv{opacity:.72}
+/* Beats pane: cards are always open; text always starts on the same left edge */
+.bwrap{padding:8px 10px 24px;display:grid;gap:8px;align-content:start}
+.bt{border:1px solid var(--rule);border-radius:6px;background:var(--paper);padding:8px 10px 10px;display:grid;gap:6px}
+.bt:hover,.bt.hov{border-color:var(--muted)}
 .bt.flash{box-shadow:0 0 0 2px var(--accent)}
-.bt-h{display:flex;align-items:flex-start;gap:8px;padding:8px 10px 8px 10px}
-.bt.open .bt-h{cursor:pointer}
-.bt-t{flex:1;min-width:0;font-size:13px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.bt-t.quote{font-family:var(--f-script);font-size:14px;color:var(--muted)}
-.bt-t.full{display:block;-webkit-line-clamp:unset;font-size:13px}
-.tog-i{color:var(--faint);padding:2px 2px 0 6px;margin-right:2px}
-.tog-i.up .chev{transform:rotate(180deg)}
-.bt-ed{display:grid;gap:8px;padding:2px 12px 12px}
-.fld{display:grid;gap:3px}
-.fl{font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--muted)}
-.fld input{font-family:var(--f-script);font-size:14px}
-.vg,.vm{display:grid;gap:3px}
-.vrow{display:flex;gap:6px;align-items:center}
-.vrow input,.vrow textarea{flex:1;min-width:0}
-.vg input{font-family:var(--f-script);font-size:14px}
-.vm textarea{font-size:13px}
-.gname{font-family:var(--f-mono);font-size:11px;font-weight:600;color:var(--hc);flex:0 0 auto;width:3.2em}
-.src{font-family:var(--f-script);font-size:12px;color:var(--muted);padding-left:3.6em;line-height:1.45}
-.vm .src{padding-left:0}
-.oor{font-family:var(--f-ui);font-size:11px;color:var(--warn)}
-.hint{font-size:12px;color:var(--faint);margin:0}
-.bt-foot{display:flex;gap:12px;align-items:center;padding-top:2px}
-.bt-foot .spacer{flex:1}
-.evq{display:grid;gap:3px}
-.evbtn{text-align:left;border:0;background:var(--paper);border-left:2px solid var(--muted);border-radius:0 4px 4px 0;padding:4px 8px;font-family:var(--f-script);font-size:13px;color:var(--ink)}
-.evbtn:hover{background:var(--accent-soft)}
-.compose{cursor:default}
-.compose textarea{font-family:var(--f-script);font-size:14px}
-.cat-ph{color:var(--faint);font-size:13px;padding:6px 4px;line-height:1.6;margin:0}
+.bt.oncv{opacity:.72}
+.bt-top{display:grid;grid-template-columns:minmax(0,1fr) 22px;gap:4px;align-items:start;cursor:grab}
+.bt-q{font-size:13px;line-height:1.5;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bt-ok{font-size:12px;line-height:20px;color:var(--ok);text-align:center}
+.bt-top .x{opacity:0}
+.bt:hover .bt-top .x,.bt-top .x:focus-visible,.bt-top .x.armed{opacity:1}
+.bt-row{display:grid;grid-template-columns:4.2em minmax(0,1fr) 22px;gap:6px;align-items:baseline}
+.bt-l{font-size:11px;font-weight:600;color:var(--muted)}
+.bt .bt-in{border:0;border-bottom:1px dashed transparent;border-radius:0;background:transparent;padding:1px 0;font-size:13px;font-weight:600;color:var(--ink);width:100%}
+.bt .bt-in:placeholder-shown{border-bottom-color:var(--rule);font-weight:400}
+.bt .bt-in:hover{border-bottom-color:var(--rule)}
+.bt .bt-in:focus{outline:0;border-bottom:1.5px solid var(--accent)}
+.vline{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;min-width:0}
+.vline .bt-in{width:auto;min-width:6em;max-width:100%}
+.vsrc{font-size:12px;color:var(--faint);line-height:1.5}
+.bt-row .x{opacity:0}
+.bt-row:hover .x,.bt-row .x:focus-visible,.bt-row .x.armed{opacity:1}
 
-/* Scripts */
+/* Scripts: script typeface only here */
 .script-scroll{background:var(--paper)}
 .sheet{max-width:48em;margin:16px auto 40px;background:var(--sheet);border:1px solid var(--rule);padding:24px 28px 44px}
-.scene-title{font-family:var(--f-script);font-weight:600;font-size:17px;margin:0 0 14px;padding-left:4.2em}
-.ln{display:grid;grid-template-columns:3.6em minmax(0,1fr);column-gap:.6em;font-family:var(--f-script);font-size:16px;line-height:1.85}
-.ln .no{font-family:var(--f-mono);font-size:11px;color:var(--faint);text-align:right;padding-top:.45em;user-select:none;-webkit-user-select:none;display:flex;justify-content:flex-end;align-items:flex-start;gap:5px}
-.bsm{width:9px;height:9px;padding:0;margin-top:3px;border-radius:50%;border:0;background:var(--muted);flex:0 0 auto}
-.bsm:hover{background:var(--accent);border:0}
-.evx{background:color-mix(in srgb,var(--muted) 28%,transparent)}
+.scene-title{font-family:var(--f-script);font-weight:600;font-size:17px;margin:0 0 14px;padding-left:5em}
+.ln{display:grid;grid-template-columns:3.2em 12px minmax(0,1fr);column-gap:.5em;font-family:var(--f-script);font-size:16px;line-height:1.85}
+.ln .no{font-family:var(--f-mono);font-size:11px;color:var(--faint);text-align:right;padding-top:.45em;user-select:none;-webkit-user-select:none}
+.ln .br{position:relative}
+.ln .br.on::before{content:"";position:absolute;left:3px;width:6px;top:0;bottom:0;border-left:2px solid var(--accent)}
+.ln .br.on.brt::before{top:.55em;border-top:2px solid var(--accent)}
+.ln .br.on.brb::before{bottom:.55em;border-bottom:2px solid var(--accent)}
+.ln .br.on.hov::before{border-color:var(--ink)}
 .ln .lt{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
 .ln .spk{font-weight:600;margin-right:.5em;font-family:var(--f-ui);font-size:14px;user-select:none;-webkit-user-select:none}
 .ln.dir .lt{font-style:italic;color:var(--muted)}
-.ln.tline .spk{background:var(--accent-soft);padding:0 4px;border-radius:3px}
 .c{cursor:text}
-/* beat / verb / memo marks: one wrapper span per run, so highlights are continuous */
-.bk{background:color-mix(in srgb,var(--hc) 13%,transparent);cursor:pointer;transition:background .12s}
-.bk.vb{background:color-mix(in srgb,var(--hc) 24%,transparent);box-shadow:inset 0 -2px 0 var(--hc)}
-.bk.mu{text-decoration:underline dotted var(--warn) 2px;text-underline-offset:6px}
-.bk.hov,.bk.flash{background:color-mix(in srgb,var(--hc) 38%,transparent)}
-.bk.resel{opacity:.45}
-.bchip.inl{margin-right:4px;vertical-align:1px;font-size:10px;line-height:15px}
-.glab{font-family:var(--f-ui);font-style:normal;font-size:10px;line-height:14px;color:var(--hc);border:1px solid var(--hc);border-radius:3px;padding:0 3px;margin-right:3px;vertical-align:2px;user-select:none;-webkit-user-select:none}
-.selx{background:color-mix(in srgb,var(--accent) 32%,transparent)}
-.resel-bar{display:flex;gap:8px;align-items:center;padding:6px 12px;background:var(--accent-soft);font-size:13px;border-bottom:1px solid var(--rule)}
-#fmenu{position:fixed;z-index:85;background:var(--sheet);border:1px solid var(--rule);box-shadow:var(--shadow);border-radius:8px;padding:4px;display:flex;gap:4px;flex-wrap:wrap;max-width:320px}
+.bk{background:color-mix(in srgb,var(--accent) 9%,transparent);cursor:pointer;transition:background .12s}
+.bk.vb{box-shadow:inset 0 -2px 0 var(--accent)}
+.bk.hov,.bk.flash{background:color-mix(in srgb,var(--accent) 24%,transparent)}
+.selx{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+#fmenu{position:fixed;z-index:85;background:var(--sheet);border:1px solid var(--rule);box-shadow:var(--shadow);border-radius:8px;padding:4px;display:flex;gap:4px}
 #fmenu[hidden]{display:none}
-#fmenu button{border-color:transparent;display:inline-flex;align-items:center;gap:6px}
+#fmenu button{border-color:transparent}
 #fmenu button:hover{background:var(--accent-soft)}
-#fmenu .lab{width:100%;font-size:11px;color:var(--muted);padding:2px 6px}
-#fmenu .fm-bs{display:grid;gap:6px;width:300px;padding:4px}
-#fmenu .fm-bs textarea{font-family:var(--f-script);font-size:14px}
-.fm-row{display:flex;gap:4px;align-items:center}
-.fm-row .spacer{flex:1}
-#fmenu .fm-bs button.pri{background:var(--accent);color:var(--accent-ink)}
-#fmenu .fm-bs button.pri:hover{background:var(--accent)}
+
+/* Backstory note: a script the participant writes. Textarea over a backdrop that paints beats, so typing and dragging work without modes */
+.note{position:relative}
+.note-wrap{position:relative}
+.note-bd,.note-ta{font-family:var(--f-script);font-size:16px;line-height:1.85;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;padding:0;margin:0;border:0;letter-spacing:normal}
+.note-bd{position:absolute;inset:0;color:transparent;pointer-events:none}
+.note-bd .bk{cursor:text}
+.note-ta{position:relative;display:block;width:100%;min-height:18em;background:transparent;color:var(--ink);resize:none;overflow:hidden;border-radius:0}
+.note-ta:focus{outline:0}
+.note-ta::placeholder{color:var(--faint)}
 
 /* Connections canvas */
-.cv{position:relative;flex:1;min-height:0;overflow:auto;background:
-  radial-gradient(circle,var(--rule) 1px,transparent 1.4px) 0 0/22px 22px,var(--paper);cursor:grab}
+.cv{position:relative;flex:1;min-height:0;overflow:auto;background:radial-gradient(circle,var(--rule) 1px,transparent 1.4px) 0 0/22px 22px,var(--paper);cursor:grab}
 .cv.panning{cursor:grabbing}
 .cv.drop{outline:2px dashed var(--accent);outline-offset:-4px}
 .cv-in{position:relative}
@@ -202,65 +163,63 @@ button.bchip{border:0;cursor:pointer}
 .cv svg path.ln-hit{fill:none;stroke:transparent;stroke-width:12;pointer-events:stroke;cursor:pointer}
 .cv svg path.ln-v.sel{stroke:var(--accent);stroke-width:2.6}
 .cv svg path.ln-tmp{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:5 4}
-.node{position:absolute;background:var(--sheet);border:1px solid var(--rule);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);cursor:default}
-.node .nh{display:flex;align-items:center;gap:6px;padding:5px 8px;border-bottom:1px solid var(--rule);cursor:move;font-size:12px;user-select:none;-webkit-user-select:none}
+.node{position:absolute;background:var(--sheet);border:1px solid var(--rule);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.node .nh{display:flex;align-items:center;gap:6px;padding:5px 8px;border-bottom:1px solid var(--rule);cursor:move;font-size:11px;color:var(--muted);user-select:none;-webkit-user-select:none}
 .node .nh .spacer{flex:1}
-.node .nh button{font-size:11px;padding:0 6px;line-height:18px}
-.mnode{width:220px}
-.mnode .nb{padding:6px 10px 8px;display:grid;gap:3px}
-.mnode .pp{font-size:13px;font-weight:600;line-height:1.4}
-.mnode .q{color:var(--muted);font-size:13px;-webkit-line-clamp:2}
 .node .nh .x{opacity:0;transition:opacity .12s}
-.node:hover .nh .x,.node .nh .x:focus-visible{opacity:1}
-.inode .iname{font-family:var(--f-script);font-weight:600;font-size:15px;padding:5px 8px}
-.mnode .q{font-family:var(--f-script);font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.node:hover .nh .x,.node .nh .x:focus-visible,.node .nh .x.armed{opacity:1}
+.mnode{width:220px;cursor:move;user-select:none;-webkit-user-select:none}
+.mnode .mx{position:absolute;top:4px;right:4px;opacity:0;transition:opacity .12s}
+.mnode:hover .mx,.mnode .mx:focus-visible,.mnode .mx.armed{opacity:1}
+.mnode .nb{padding:9px 26px 9px 10px;display:grid;gap:3px}
+.mnode .pp{font-size:13px;font-weight:600;line-height:1.4}
+.mnode .q{font-size:12px;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mnode.hov{border-color:var(--ink)}
-.port{position:absolute;right:-8px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:var(--sheet);border:2px solid var(--hc,var(--muted));cursor:crosshair}
-.port:hover{background:var(--hc,var(--muted))}
+.port{position:absolute;right:-8px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:var(--sheet);border:2px solid var(--accent);cursor:crosshair}
+.port:hover{background:var(--accent)}
 .inode{width:300px;border:1.5px solid var(--ink)}
+.inode .nh{color:var(--ink);font-weight:600}
 .inode.sel{box-shadow:0 0 0 3px var(--accent-soft),0 0 0 4px var(--accent)}
 .inode.target{outline:2px dashed var(--accent);outline-offset:3px}
 .inode .nb{padding:8px 10px 10px;display:grid;gap:6px}
-.inode label{font-size:11px;color:var(--muted);display:grid;gap:2px}
-.inode input{font-family:var(--f-script);font-weight:600;font-size:15px;padding:4px 6px}
-.inode textarea{font-family:var(--f-script);font-size:14px;line-height:1.5;padding:4px 6px;min-height:5.2em}
+.inode .iname{font-weight:600;font-size:14px;padding:5px 8px}
+.inode textarea{font-size:13px;line-height:1.5;padding:5px 8px;min-height:5.2em}
 .inode .inport{position:absolute;left:-7px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--ink)}
 .chips{display:flex;gap:4px;flex-wrap:wrap}
 .chip{font-size:12px;border:1px solid var(--rule);background:var(--paper);border-radius:4px;padding:2px 8px;text-align:left}
 .chip:hover{border-color:var(--accent)}
-.cv-empty{position:absolute;left:24px;top:20px;color:var(--faint);font-size:13px;pointer-events:none;max-width:28em;line-height:1.6}
 .lnx{position:absolute;transform:translate(-50%,-50%);font-size:11px;padding:0 6px;line-height:18px;border-radius:9px;z-index:3}
 
-/* Dramaturgy Agent */
-.disclose{margin:0;padding:6px 12px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--rule);background:var(--paper)}
+/* Dramaturgy Agent: collapsible chat panel over the canvas */
+.fab{position:absolute;right:28px;bottom:24px;z-index:20;padding:9px 16px;border-radius:20px;background:var(--ink);color:var(--paper);border-color:var(--ink);box-shadow:var(--shadow);font-weight:600;font-size:13px}
+.fab:hover{border-color:var(--ink)}
+.agent{position:absolute;right:28px;bottom:24px;z-index:20;width:min(380px,34vw);height:min(620px,calc(100% - 48px));background:var(--sheet);border:1px solid var(--rule);border-radius:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+.agent .pane-h .tog{border:0;background:transparent;color:var(--muted);padding:6px 8px;border-radius:6px;margin-right:-2px}
+.agent .pane-h .tog:hover{background:var(--paper);color:var(--ink)}
 .ag-tools{display:grid;gap:8px;padding:10px 12px;border-bottom:1px solid var(--rule)}
-.ag-tools .lab{font-size:11px;color:var(--muted)}
-.ag-tools .tgt{font-family:var(--f-script);font-weight:600}
-.hint{font-size:12px;color:var(--muted)}
-.chipsf{display:flex;gap:4px;flex-wrap:wrap}
-.chipsf button{font-size:12px;padding:1px 8px;border-radius:12px}
-.chipsf button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .thread{flex:1;min-height:0;overflow:auto;padding:10px 12px;display:grid;gap:14px;align-content:start}
 .req{display:grid;gap:6px}
-.req-h{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
-.req-h b{color:var(--ink);font-weight:600}
+.req-h{font-size:12px;color:var(--ink);font-weight:600}
 .req-intro{font-size:13px;margin:0}
-.waiting{color:var(--muted);font-size:13px}
+.waiting{display:flex;gap:4px;padding:6px 0}
+.waiting i{width:6px;height:6px;border-radius:50%;background:var(--faint);animation:blink 1.2s infinite}
+.waiting i:nth-child(2){animation-delay:.2s}.waiting i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.waiting i{animation:none;opacity:.6}}
 .rcard{border:1px solid var(--rule);border-radius:8px;padding:10px;display:grid;gap:6px;background:var(--paper)}
 .rcard.flash{outline:2px solid var(--accent)}
-.rcard .meta{display:flex;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
-.rcard .meta .pill{border:1px solid var(--rule);border-radius:10px;padding:0 6px}
-.rcard h4{margin:0;font-size:14px;font-family:var(--f-script);font-weight:600}
+.rcard .meta{font-size:11px;color:var(--muted)}
+.rcard h4{margin:0;font-size:14px;font-weight:600}
 .rcard p{margin:0;font-size:13px}
-.rcard blockquote{margin:0;padding-left:8px;border-left:2px solid var(--rule);font-family:var(--f-script);font-size:13px;color:var(--muted)}
+.rcard blockquote{margin:0;padding-left:8px;border-left:2px solid var(--rule);font-size:13px;color:var(--muted)}
 .rcard a{color:var(--accent);font-size:12px}
 .decide{display:flex;gap:4px;flex-wrap:wrap}
 .decide button{font-size:12px;padding:2px 8px}
 .decide button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .done-over{position:fixed;inset:0;z-index:80;background:color-mix(in srgb,var(--paper) 88%,transparent);display:grid;place-items:center;padding:16px}
-.done-over .box{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:28px 32px;text-align:center;box-shadow:var(--shadow)}
-.done-over h1{font-family:var(--f-script);margin:0 0 12px;font-size:24px}
+.done-over h1{margin:0;font-size:22px;font-weight:600}
 
+#agentSlot{display:contents}
 /* wizard */
 .wz{height:100%;display:grid;grid-template-columns:230px minmax(0,1fr) minmax(340px,420px);grid-template-rows:auto minmax(0,1fr);gap:12px;padding:12px 16px}
 .wz-h{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -291,7 +250,7 @@ button.bchip{border:0;cursor:pointer}
 .mbox{border:1px solid var(--rule);border-radius:6px;padding:8px 10px;margin-bottom:8px;background:var(--paper)}
 .mbox.fresh,.mrow.fresh{outline:2px solid var(--warn)}
 .mbox .h{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
-.mbox .p{font-family:var(--f-script);font-size:15px;margin:4px 0}
+.mbox .p{font-size:14px;margin:4px 0}
 .mbox ul{margin:4px 0 0;padding-left:18px;font-size:13px}
 .mrow{font-size:13px;border-left:3px solid var(--hc,var(--cx));padding:3px 8px;margin:4px 0;background:var(--sheet)}
 .jsum{display:flex;gap:6px;flex-wrap:wrap}
@@ -307,7 +266,7 @@ button.bchip{border:0;cursor:pointer}
 .queue-item .t .spacer{flex:1}
 .wait{font-family:var(--f-mono);color:var(--danger)}
 .snap{background:var(--paper);border-radius:6px;padding:8px;font-size:13px;margin-bottom:8px;display:grid;gap:3px}
-.snap .p{font-family:var(--f-script)}
+.snap .p{font-weight:500}
 .sbeat{border-top:1px solid var(--rule);padding-top:4px;margin-top:2px}
 .branches{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
 .branches button{font-size:12px;padding:1px 8px}
@@ -355,7 +314,6 @@ const BACKSTORY = '__backstory';
 const NCOLORS = 8;
 const SRC_LABEL = { play: '희곡', performance: '공연', interview: '배우 인터뷰', history: '역사·문화 자료' };
 const srcLabel = s => SRC_LABEL[s] || s || '';
-const DISCLOSE = '응답은 연구진이 미리 준비한 자료 중에서 골라 보내 드립니다.';
 const AGENT_INTRO = '비슷한 상황에 처한 인물들을 알려드릴게요. 이 인물들은 어떻게 행동했는지 살펴보세요.';
 const MIN_LINKS = 2;
 const CHEV = '<svg class="chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -435,11 +393,20 @@ async function boot() {
 
 /* ---------- shared script & beat helpers (participant + wizard) ---------- */
 function scriptFor(kind) { return kind === 'task' ? cfg.script : cfg.practice; }
-function sceneIn(sc, id) { return sc && (sc.scenes || []).find(s => s.id === id); }
+// Backstory is a script the participant writes: a pseudo-scene built from the note text, one line per paragraph line.
+function mkBS(text) { return { id: BACKSTORY, short: 'Backstory', title: 'Backstory', lines: String(text || '').split('\n').map((t, i) => ({ n: i + 1, speaker: '', text: t, kind: 'line' })) }; }
+const bsCache = new Map();
+function withBS(sc, text) {
+  if (!sc) return sc;
+  const k = sc; let m = bsCache.get(k); if (!m) { m = new Map(); bsCache.set(k, m); }
+  const t = text || ''; if (!m.has(t)) { if (m.size > 20) m.clear(); m.set(t, { ...sc, bsScene: mkBS(t) }); }
+  return m.get(t);
+}
+function sceneIn(sc, id) { if (!sc) return null; if (id === BACKSTORY) return sc.bsScene || mkBS(''); return (sc.scenes || []).find(s => s.id === id); }
 function sceneIdx(sc, id) { if (id === BACKSTORY || !id) return -1; return sc ? sc.scenes.findIndex(s => s.id === id) : 0; }
-function sceneShortIn(sc, id) { if (id === BACKSTORY) return 'Backstory'; const s = sceneIn(sc, id); return s ? (s.title || '').split('·')[0].trim() : ''; }
+function sceneShortIn(sc, id) { if (id === BACKSTORY) return 'Backstory'; const s = sceneIn(sc, id); return s ? (s.short || (s.title || '').split('·')[0].trim()) : ''; }
 function targetAppears(sc, scene) { const t = sc && sc.targetCharacter; return !t || scene.lines.some(l => l.kind !== 'direction' && l.speaker === t); }
-function quoteIn(sc, sceneId, range) {
+function quoteIn(sc, sceneId, range, sep = ' ') {
   const scene = sceneIn(sc, sceneId); if (!scene || !range) return '';
   const parts = [];
   for (const l of scene.lines) {
@@ -447,19 +414,13 @@ function quoteIn(sc, sceneId, range) {
     const t = l.text || ''; const f = l.n === range.start.line ? range.start.offset : 0; const to = l.n === range.end.line ? range.end.offset : t.length - 1;
     parts.push(t.slice(f, to + 1));
   }
-  return parts.join(' ');
+  return parts.join(sep);
 }
-const isBS = b => b.source === 'backstory';
-function sortBeatsIn(sc, list) {
-  return [...list].sort((a, b) => {
-    if (isBS(a) !== isBS(b)) return isBS(a) ? -1 : 1;
-    if (isBS(a)) return a.createdAt - b.createdAt;
-    return (sceneIdx(sc, a.sceneId) - sceneIdx(sc, b.sceneId)) || posCmp(a.range.start, b.range.start) || a.createdAt - b.createdAt;
-  });
-}
-function numMapIn(sc, list) { const m = new Map(); sortBeatsIn(sc, list.filter(b => !isBS(b))).forEach((b, i) => m.set(b.id, i + 1)); return m; }
-function labelIn(b, nm) { return isBS(b) ? 'Backstory' : 'B' + (nm.get(b.id) || '?'); }
-function classIn(b, nm) { return isBS(b) ? 'kx' : 'k' + (((nm.get(b.id) || 1) - 1) % NCOLORS); }
+const isBSb = b => b.sceneId === BACKSTORY;
+function sortBeatsIn(sc, list) { return [...list].sort((a, b) => (sceneIdx(sc, a.sceneId) - sceneIdx(sc, b.sceneId)) || posCmp(a.range.start, b.range.start) || a.createdAt - b.createdAt); }
+// Beats carry no global number or colour. Where a label is unavoidable (canvas, wizard), use the order inside its scene.
+function ordMapIn(sc, list) { const m = new Map(), per = new Map(); for (const b of sortBeatsIn(sc, list)) { const k = (per.get(b.sceneId) || 0) + 1; per.set(b.sceneId, k); m.set(b.id, k); } return m; }
+function labelIn(sc, b, om) { return `${sceneShortIn(sc, b.sceneId)} · ${om.get(b.id) || '?'}번째 비트`; }
 function beatLinesIn(sc, b) {
   const scene = sceneIn(sc, b.sceneId); if (!scene || !b.range) return [];
   const out = [];
@@ -474,7 +435,6 @@ function beatLinesIn(sc, b) {
   return out;
 }
 function beatQuoteIn(sc, b) { return beatLinesIn(sc, b).map(l => (l.kind === 'direction' ? '' : (l.speaker ? l.speaker + ': ' : '')) + l.text.slice(l.from, l.to + 1)).join(' / '); }
-// sentence segmentation inside a beat (v3): verbs are assigned per sentence
 function sentencesIn(sc, b) {
   const res = [];
   for (const l of beatLinesIn(sc, b)) {
@@ -498,38 +458,29 @@ function verbGroupsIn(sc, b) {
   const at = g => Math.min(...g.keys.map(k => order.has(k) ? order.get(k) : 9e9));
   return [...(b.verbs || [])].sort((x, y) => at(x) - at(y));
 }
-function isComplete(b) { return !isBS(b) && !!(b.purpose && b.purpose.trim()) && (b.verbs || []).some(g => g.verb && g.verb.trim()); }
-// Backstory evidence: {sceneId, range, quote}. Older records stored {sceneId, line}.
-function evOf(sc, b) {
-  const e = b && b.evidence; if (!e || !e.sceneId) return null;
-  if (e.range) return { sceneId: e.sceneId, range: e.range, quote: e.quote || quoteIn(sc, e.sceneId, e.range) };
-  if (e.line) { const range = { start: { line: e.line, offset: 0 }, end: { line: e.line, offset: 9999 } }; return { sceneId: e.sceneId, range, quote: quoteIn(sc, e.sceneId, range) }; }
-  return null;
-}
-function beatWhereIn(sc, b) {
-  if (isBS(b)) { const e = evOf(sc, b); return e ? `근거 ${sceneShortIn(sc, e.sceneId)} ${e.range.start.line}행 “${e.quote}”` : ''; }
-  const r = b.range; return `${sceneShortIn(sc, b.sceneId)} ${r.start.line === r.end.line ? r.start.line + '행' : r.start.line + '–' + r.end.line + '행'}`;
-}
-const beatTextOf = b => isBS(b) ? (b.text || '') : (b.quote || '');
-const inBeat = (b, p) => !isBS(b) && posCmp(b.range.start, p) <= 0 && posCmp(p, b.range.end) <= 0;
-function beatSnapIn(sc, b, nm) {
+function isComplete(b) { return !!(b.purpose && b.purpose.trim()) && (b.verbs || []).some(g => g.verb && g.verb.trim()); }
+function beatWhereIn(sc, b) { const r = b.range; return `${sceneShortIn(sc, b.sceneId)} ${r.start.line === r.end.line ? r.start.line + '행' : r.start.line + '–' + r.end.line + '행'}`; }
+const inBeat = (b, p) => posCmp(b.range.start, p) <= 0 && posCmp(p, b.range.end) <= 0;
+function beatSnapIn(sc, b, om) {
   const sents = new Map(sentencesIn(sc, b).map(s => [s.key, s.text]));
-  return { id: b.id, label: labelIn(b, nm), source: b.source, where: beatWhereIn(sc, b), quote: beatTextOf(b), purpose: b.purpose || '',
-    verbs: verbGroupsIn(sc, b).map(g => ({ verb: g.verb || '', sentences: g.keys.map(k => sents.get(k)).filter(Boolean) })),
-    memos: (b.memos || []).map(m => ({ quote: quoteIn(sc, b.sceneId, m), text: m.text || '' })) };
+  return { id: b.id, label: labelIn(sc, b, om), source: isBSb(b) ? 'backstory' : 'script', where: beatWhereIn(sc, b), quote: b.quote || '', purpose: b.purpose || '',
+    verbs: verbGroupsIn(sc, b).map(g => ({ verb: g.verb || '', sentences: g.keys.map(k => sents.get(k)).filter(Boolean) })) };
 }
+// absolute character offsets inside a multi-line text (Backstory note)
+function lineStarts(text) { const s = [0]; for (let i = 0; i < text.length; i++) if (text[i] === '\n') s.push(i + 1); return s; }
+const toAbs = (ls, p) => ls[p.line - 1] + p.offset;
+function fromAbs(ls, a) { let i = ls.length - 1; while (i > 0 && ls[i] > a) i--; return { line: i + 1, offset: a - ls[i] }; }
 
 /* =====================================================================
    PARTICIPANT
    ===================================================================== */
 const P = {
   sessRef: null, runRef: null, run: null, code: null,
-  beats: new Map(), nodes: new Map(), interps: new Map(), links: new Map(),
+  beats: new Map(), nodes: new Map(), interps: new Map(), links: new Map(), notes: new Map(),
   requests: new Map(), responses: new Map(), decisions: [],
-  ui: { screen: 'collect', sceneId: null, highlight: false, openBeat: null, selInterp: null, cvScroll: null, viewport: null },
-  sel: null, fmenuStage: null, selBeat: null, reselect: null, unseen: false, seen: new Set(), shown: new Set(), lastType: null, unsubs: [], preview: false,
-  agentFilter: 'all', selLink: null, flashBid: null, flashHl: null, flashRange: null, scrollLine: null, scrollMem: {},
-  jOpen: new Set(), bsCompose: false
+  ui: { screen: 'collect', sceneId: null, agentOpen: false, selInterp: null, cvScroll: null, viewport: null },
+  sel: null, fmenuStage: null, selBeat: null, unseen: false, seen: new Set(), shown: new Set(), lastType: null, unsubs: [], preview: false,
+  selLink: null, flashBid: null, flashHl: null, scrollLine: null, scrollMem: {}
 };
 const L = { buf: [], flushing: false };
 function log(type, data = {}, target = null) {
@@ -553,25 +504,24 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 let uiTimer = null;
 function saveUiSoon() {
-  // throttle (not debounce): continuous activity must not postpone the save indefinitely
   if (uiTimer) return;
   uiTimer = setTimeout(() => {
     uiTimer = null;
     if (!P.runRef || !P.run) return;
     const u = P.ui;
-    write(P.runRef, { ui: { screen: u.screen, sceneId: u.sceneId || null, highlight: !!u.highlight, openBeatId: u.openBeat || null, selectedInterpId: u.selInterp || null, canvasScroll: u.cvScroll || null, viewport: u.viewport || null }, lastActiveAt: now() }, 'update');
+    write(P.runRef, { ui: { screen: u.screen, sceneId: u.sceneId || null, agentOpen: !!u.agentOpen, selectedInterpId: u.selInterp || null, canvasScroll: u.cvScroll || null, viewport: u.viewport || null }, lastActiveAt: now() }, 'update');
   }, 1000);
 }
 
-function curKind() { return P.run && P.run.taskStartAt ? 'task' : 'practice'; }
-function curScript() { return scriptFor(curKind()); }
+function curKind() { return 'task'; }
+function noteText() { const n = P.notes.get(curKind()); return n ? (n.text || '') : ''; }
+function curScript() { return withBS(scriptFor(curKind()), noteText()); }
 function sceneOf(id) { return sceneIn(curScript(), id); }
 function mine(map) { const k = curKind(); return [...map.values()].filter(x => x.mode === k); }
 function beatsAll() { return mine(P.beats); }
-function scriptBeats() { return sortBeatsIn(curScript(), beatsAll().filter(b => !isBS(b))); }
-function backstories() { return beatsAll().filter(isBS).sort((a, b) => a.createdAt - b.createdAt); }
-function numMap() { return numMapIn(curScript(), beatsAll()); }
+function ordMap() { return ordMapIn(curScript(), beatsAll()); }
 function beatOf(id) { const b = id && P.beats.get(id); return b && b.mode === curKind() ? b : null; }
+function beatsIn(sceneId) { return sortBeatsIn(curScript(), beatsAll().filter(b => b.sceneId === sceneId)); }
 function linksOf(interpId) { return mine(P.links).filter(l => l.interpId === interpId && beatOf(l.beatId)); }
 function interps() { return mine(P.interps).sort((a, b) => a.createdAt - b.createdAt); }
 function interpLabel(it) { const i = interps().findIndex(x => x.id === it.id); return (it.name || '').trim() || `해석 ${i + 1}`; }
@@ -587,6 +537,9 @@ async function startParticipant(preview = false) {
   try { s = await P.sessRef.get(); } catch (e) { s = { exists: false }; }
   const active = s.exists ? (s.data().activeCode || null) : null;
   if (!cfgListeners.includes(onCfgParticipant)) cfgListeners.push(onCfgParticipant);
+  // the researcher releases this device for the next participant by clearing activeCode
+  P.unsubSess && P.unsubSess();
+  P.unsubSess = P.sessRef.onSnapshot(sn => { const ac = sn.exists ? sn.data().activeCode : null; if (MODE === 'participant' && P.run && !ac) { const pv = P.preview; stopParticipant(); P.preview = pv; renderEntry(); } }, () => {});
   if (active) await openRun(active); else renderEntry();
 }
 function onCfgParticipant() { if (MODE === 'participant' && P.run) renderParticipant(); }
@@ -609,23 +562,23 @@ function renderEntry(err = '') {
   });
 }
 function previewBar() { return `<div class="banner" style="background:var(--accent-soft)">참여자 화면 미리보기 · 소유자 계정의 연습용 기록입니다 <button type="button" id="backConsole" style="margin-left:8px">콘솔로 돌아가기</button></div>`; }
-function bindPreviewBar() { const b = $('#backConsole'); if (b) b.onclick = () => { stopParticipant(); startWizard(); }; }
-function resetUi() { P.ui = { screen: 'collect', sceneId: null, highlight: false, openBeat: null, selInterp: null, cvScroll: null, viewport: null }; }
+function bindPreviewBar() { const b = $('#backConsole'); if (b) b.onclick = () => { stopParticipant(); P.unsubSess && P.unsubSess(); P.unsubSess = null; startWizard(); }; }
+function resetUi() { P.ui = { screen: 'collect', sceneId: null, agentOpen: false, selInterp: null, cvScroll: null, viewport: null }; }
 function stopParticipant() {
   flush(); clearTimeout(uiTimer); uiTimer = null;
   P.unsubs.forEach(u => { try { u(); } catch (e) {} }); P.unsubs = []; P.runRef = null; P.run = null;
-  ['beats', 'nodes', 'interps', 'links', 'requests', 'responses'].forEach(k => P[k].clear());
-  P.decisions = []; P.seen.clear(); P.shown.clear(); P.sel = null; P.selLink = null; P.reselect = null; P.jOpen.clear(); P.bsCompose = false; resetUi(); hideFmenu();
+  ['beats', 'nodes', 'interps', 'links', 'notes', 'requests', 'responses'].forEach(k => P[k].clear());
+  P.decisions = []; P.seen.clear(); P.shown.clear(); P.sel = null; P.selLink = null; resetUi(); hideFmenu();
 }
 
-const COLS = ['beats', 'nodes', 'interps', 'links', 'requests', 'responses', 'decisions'];
+const COLS = ['beats', 'nodes', 'interps', 'links', 'notes', 'requests', 'responses', 'decisions'];
 async function openRun(code, fromEntry = false) {
   P.code = code;
   P.runRef = P.sessRef.collection('runs').doc(code);
   let r;
   try { r = await P.runRef.get(); } catch (e) { r = { exists: false }; }
   if (!r.exists) {
-    const data = { code, phase: 'practice', ui: null, createdAt: now(), taskStartAt: null, lastActiveAt: now() };
+    const data = { code, phase: 'task', ui: null, createdAt: now(), taskStartAt: null, lastActiveAt: now() };
     try { await P.sessRef.set({ activeCode: code, updatedAt: now() }); await P.runRef.set(data); }
     catch (e) { P.runRef = null; if (fromEntry) renderEntry('저장 권한이 없습니다. 연구자에게 알려 주세요'); else centerMsg('Act & Connect', '저장 권한이 없습니다. 연구자에게 알려 주세요'); return; }
     P.run = data; log('session_join', { code, resumed: false });
@@ -643,8 +596,9 @@ async function openRun(code, fromEntry = false) {
   for (const x of P.responses.values()) { P.seen.add(x.id); P.shown.add(x.id); }
   for (const x of P.beats.values()) beatSaved.set(x.id, savedSnap(x));
   for (const x of P.interps.values()) interpSaved.set(x.id, { name: x.name || '', body: x.body || '' });
+  for (const x of P.notes.values()) noteSaved.set(x.id, x.text || '');
   const u = P.run.ui || {};
-  P.ui = { screen: u.screen === 'connect' ? 'connect' : 'collect', sceneId: u.sceneId || null, highlight: !!u.highlight, openBeat: u.openBeatId || null, selInterp: u.selectedInterpId || null, cvScroll: u.canvasScroll || null, viewport: u.viewport || null };
+  P.ui = { screen: u.screen === 'connect' ? 'connect' : 'collect', sceneId: u.sceneId || null, agentOpen: !!u.agentOpen, selInterp: u.selectedInterpId || null, cvScroll: u.canvasScroll || null, viewport: u.viewport || null };
   P.unsubs.push(base.onSnapshot(snap => {
     if (!snap.exists) return;
     const d = snap.data();
@@ -659,11 +613,12 @@ async function openRun(code, fromEntry = false) {
       else { P.responses.set(ch.doc.id, { id: ch.doc.id, ...ch.doc.data() }); if (!P.seen.has(ch.doc.id)) { P.seen.add(ch.doc.id); added = true; } }
     });
     for (const x of P.responses.values()) { const q = P.requests.get(x.requestId); if (q) q.status = 'answered'; }
-    if (added) { if (P.ui.screen === 'connect') markShown(); else { P.unseen = true; renderTop(); } }
-    if (P.ui.screen === 'connect') renderAgent();
+    if (added) { if (agentVisible()) markShown(); else { P.unseen = true; renderTop(); renderFab(); } }
+    renderAgent();
   }, () => {}));
   renderParticipant();
 }
+const agentVisible = () => P.ui.screen === 'connect' && P.ui.agentOpen;
 function markShown() {
   for (const x of P.responses.values()) if (!P.shown.has(x.id)) { P.shown.add(x.id); log('ref_response_shown', { responseId: x.id, requestId: x.requestId, interpId: x.interpId || null, waitMs: x.waitMs || null, cards: (x.cards || []).map(c => c.cardId) }); }
   P.unseen = false;
@@ -676,200 +631,137 @@ function renderParticipant() {
   const sc = curScript();
   hideFmenu();
   if (!sc || !sc.scenes || !sc.scenes.length) { root.innerHTML = `<div class="wrap">${P.preview ? previewBar() : ''}<div class="center"><div><h1>연구 준비 중입니다</h1></div></div></div>`; bindPreviewBar(); return; }
-  if (P.ui.sceneId && !sceneOf(P.ui.sceneId)) P.ui.sceneId = null;
-  if (P.ui.openBeat && !beatOf(P.ui.openBeat)) P.ui.openBeat = null;
-  if (P.reselect && !beatOf(P.reselect)) P.reselect = null;
+  if (!P.ui.sceneId || (P.ui.sceneId !== BACKSTORY && !sceneOf(P.ui.sceneId))) P.ui.sceneId = (sc.scenes.find(s => s.isTarget) || sc.scenes[0]).id;
   const si = P.ui.selInterp && P.interps.get(P.ui.selInterp); if (!si || si.mode !== curKind()) P.ui.selInterp = null;
-  const startBar = P.run.phase === 'task' && !P.run.taskStartAt ? `<div class="startbar"><button class="pri" type="button" data-act="startTask">과제 시작</button></div>` : '';
+  // before the task starts the participant sees only the start button, so the task clock covers all work
+  if (!P.run.taskStartAt && P.run.phase !== 'done') { root.innerHTML = `<div class="wrap">${P.preview ? previewBar() : ''}<div class="center"><div style="text-align:center"><h1>${esc(sc.title || 'Act & Connect')}</h1><button class="pri" type="button" data-act="startTask">과제 시작</button></div></div></div>`; bindPreviewBar(); return; }
+  const startBar = '';
   const collect = P.ui.screen === 'collect';
-  root.innerHTML = `<div class="wrap">${P.preview ? previewBar() : ''}<div class="narrow-note">이 화면은 데스크톱(가로 1280px 이상)에 맞춰져 있습니다.</div>
+  root.innerHTML = `<div class="wrap">${P.preview ? previewBar() : ''}
     <header class="top" id="top"></header>${startBar}
-    <main class="stage ${collect ? 'collect' : 'connect'}">${collect
-      ? `<section class="pane" id="journey" aria-label="Character Journey"></section><section class="pane" id="beats" aria-label="Beats"></section><section class="pane" id="scripts" aria-label="Scripts"></section>`
-      : `<section class="pane" id="beats" aria-label="Beats"></section><section class="pane" id="conn" aria-label="Connections"></section><section class="pane" id="agent" aria-label="Dramaturgy Agent"></section>`}</main></div>
-    ${P.run.phase === 'done' ? `<div class="done-over"><div class="box"><h1>수고하셨습니다</h1><p class="muted">입력이 잠겼습니다.</p><p style="margin-top:16px"><button type="button" id="nextP" class="ghost">다음 참여자 코드 입력</button></p></div></div>` : ''}`;
+    <main class="stage ${collect ? 'collect' : 'connect'}" id="stage"><section class="pane" id="journey" aria-label="Character Journey"></section><section class="pane" id="beats" aria-label="Beats"></section>${collect
+      ? `<section class="pane" id="scripts" aria-label="Scripts"></section>`
+      : `<section class="pane" id="conn" aria-label="Connections"></section><div id="agentSlot"></div>`}</main></div>
+    ${P.run.phase === 'done' ? `<div class="done-over"><h1>수고하셨습니다</h1></div>` : ''}`;
   bindPreviewBar();
   if (writeErrorShown) writeErrorShown = false;
-  renderTop();
-  if (collect) { renderJourney(); renderBeats(); renderScripts(); }
-  else { markShown(); renderBeats(); renderConn(); renderAgent(); }
-  const np = $('#nextP'); if (np) np.onclick = async () => { await flush(); write(P.sessRef, { activeCode: null, updatedAt: now() }); const pv = P.preview; stopParticipant(); P.preview = pv; renderEntry(); };
+  renderTop(); renderJourney(); renderBeats();
+  if (collect) renderScripts();
+  else { if (P.ui.agentOpen) markShown(); renderConn(); renderAgent(); }
   if (P.run.phase === 'done') flush();
 }
 function renderTop() {
   const el = $('#top'); if (!el) return;
   const sc = curScript() || {};
   el.innerHTML = `<span class="stabs" role="group" aria-label="화면"><button type="button" data-screen="collect" aria-pressed="${P.ui.screen === 'collect'}">수집·정리</button><button type="button" data-screen="connect" aria-pressed="${P.ui.screen === 'connect'}">연결·해석${P.unseen && P.ui.screen !== 'connect' ? '<i class="dot" aria-label="새 응답"></i>' : ''}</button></span>
-    <span class="spacer"></span><span class="title">${esc(sc.title || '')}</span>${sc.targetCharacter ? `<span class="muted">· ${esc(sc.targetCharacter)}</span>` : ''}${curKind() === 'practice' ? '<span class="muted" style="font-size:12px">연습</span>' : ''}`;
+    <span class="spacer"></span><span class="title">${esc(sc.title || '')}${sc.targetCharacter ? ` · ${esc(sc.targetCharacter)}` : ''}</span>`;
 }
 function switchScreen(to) {
   if (P.ui.screen === to) return;
   flushAllEdits();
   log('screen_switch', { from: P.ui.screen, to });
   P.ui.screen = to; P.sel = null; P.selLink = null;
-  if (P.reselect) { log('beat_select_cancel', { reason: 'screen_switch', beatId: P.reselect }); P.reselect = null; }
   saveUiSoon(); renderParticipant();
 }
 function flushAllEdits() {
   for (const id of [...beatTimers.keys()]) saveBeatNow(id);
   for (const id of [...interpTimers.keys()]) saveInterpNow(id);
-}
-function renderAllCurrent() {
-  if (P.ui.screen === 'collect') { renderJourney(); renderBeats(); renderScripts(); }
-  else { renderBeats(); renderConn(); renderAgent(); }
+  if (noteTimer) saveNoteNow();
 }
 
-/* ---------- Character Journey ---------- */
+/* ---------- Character Journey (both screens) ---------- */
 function renderJourney() {
   const el = $('#journey'); if (!el) return;
-  const sc = curScript(); const nm = numMap(); const sb = scriptBeats();
-  const chip = b => `<button type="button" class="bchip ${classIn(b, nm)}${isComplete(b) ? '' : ' hollow'}" data-jb="${b.id}" data-cb="${b.id}" title="${labelIn(b, nm)}${isComplete(b) ? ' · 완료' : ''}">${labelIn(b, nm)}</button>`;
-  const rows = sc.scenes.map(s => {
-    const appears = targetAppears(sc, s); const list = sb.filter(b => b.sceneId === s.id); const open = list.length && P.jOpen.has(s.id);
-    return `<li class="jrow${P.ui.sceneId === s.id ? ' on' : ''}${appears ? '' : ' absent'}"><div class="jhead">
-      <button type="button" class="jopen" data-jscene="${esc(s.id)}"${appears ? '' : ` title="${esc(sc.targetCharacter)} 등장하지 않음"`}><span class="jt">${esc(s.title)}</span></button>
-      ${list.length ? `<button type="button" class="tog" data-jtog="${esc(s.id)}" aria-expanded="${!!open}" aria-label="비트 ${list.length}개 ${open ? '접기' : '펼치기'}"><span class="cnt">${list.length}</span>${CHEV}</button>` : ''}</div>
-      ${open ? `<div class="jdots">${list.map(chip).join('')}</div>` : ''}</li>`;
-  }).join('');
-  el.innerHTML = `<div class="pane-h"><h2>Character Journey</h2></div><div class="pane-b"><ol class="jlist">${rows}</ol></div>`;
+  const sc = curScript(); const cur = P.ui.sceneId;
+  const rows = [`<li><button type="button" class="jrow bs${cur === BACKSTORY ? ' on' : ''}" data-jscene="${BACKSTORY}">Backstory</button></li><li class="jsep" aria-hidden="true"></li>`]
+    .concat(sc.scenes.map(s => `<li><button type="button" class="jrow${cur === s.id ? ' on' : ''}${targetAppears(sc, s) ? '' : ' absent'}" data-jscene="${esc(s.id)}"${targetAppears(sc, s) ? '' : ` title="${esc(sc.targetCharacter)} 등장하지 않음"`}>${esc(s.title)}</button></li>`));
+  el.innerHTML = `<div class="pane-h"><h2>Character Journey</h2></div><div class="pane-b"><ol class="jlist">${rows.join('')}</ol></div>`;
+}
+function openScene(id, from) {
+  if (P.ui.sceneId === id) return;
+  flushAllEdits();
+  P.ui.sceneId = id; P.sel = null; hideFmenu(); P.ui.viewport = null;
+  log('scene_open', { sceneId: id, from });
+  saveUiSoon(); renderJourney(); renderBeats(); if ($('#scripts')) renderScripts();
 }
 
-/* ---------- Beats pane (replaces the category view) ---------- */
+/* ---------- Beats: only the beats of the Journey item in view; cards always open ---------- */
 function renderBeats() {
   const el = $('#beats'); if (!el) return;
   const keepTop = $('#beatsBody') ? $('#beatsBody').scrollTop : null;
   const focusId = document.activeElement && el.contains(document.activeElement) ? document.activeElement.id : null;
-  const sc = curScript(); const nm = numMap(); const connect = P.ui.screen === 'connect';
+  const sc = curScript(); const connect = P.ui.screen === 'connect';
   const nodeSet = new Set(mine(P.nodes).map(n => n.id));
-  const sb = scriptBeats(); const bs = backstories();
   const dis = locked() ? 'disabled' : '';
   const x = (act, attrs, label) => locked() ? '' : `<button type="button" class="x" data-act="${act}" ${attrs} aria-label="${label}" title="${label}">✕</button>`;
   const card = b => {
-    const open = P.ui.openBeat === b.id; const k = classIn(b, nm);
-    const cls = `bt ${k}${open ? ' open' : ''}${connect && nodeSet.has(b.id) ? ' oncv' : ''}${isBS(b) ? ' bsc' : ''}`;
-    const head = (chipText, chipCls, text, textCls) => `<div class="bt-h"><span class="bchip ${k}${chipCls}" data-cb="${b.id}">${chipText}</span><span class="bt-t${textCls}">${text}</span><span class="tog-i${open ? ' up' : ''}">${CHEV}</span></div>`;
-    const attrs = `class="${cls}" data-bid="${b.id}" draggable="${locked() ? 'false' : 'true'}" tabindex="0"${connect && nodeSet.has(b.id) ? ' title="캔버스에 있음"' : ''}`;
-    if (isBS(b)) {
-      const ev = evOf(sc, b);
-      if (!open) return `<article ${attrs}>${head('Backstory', '', esc(b.text || ''), '')}</article>`;
-      return `<article ${attrs}>${head('Backstory', '', '', ' muted')}<div class="bt-ed">
-        <textarea rows="3" data-bstext="${b.id}" aria-label="Backstory 내용" ${dis}>${esc(b.text || '')}</textarea>
-        ${ev ? `<div class="evq"><span class="fl">근거 대사</span><button type="button" class="evbtn" data-bsev="${b.id}">“${esc(ev.quote)}”</button></div>` : ''}
-        ${locked() ? '' : `<div class="bt-foot"><span class="spacer"></span><button type="button" class="link danger" data-act="bsDel" data-bid="${b.id}">삭제</button></div>`}</div></article>`;
-    }
-    const done = isComplete(b);
-    const chipCls = done ? '' : ' hollow';
-    if (!open) {
-      const t = (b.purpose || '').trim();
-      return `<article ${attrs}>${head(labelIn(b, nm), chipCls, t ? esc(t) : esc(b.quote), t ? '' : ' quote')}</article>`;
-    }
+    const sents = sentencesIn(sc, b); const sentText = k2 => (sents.find(z => z.key === k2) || {}).text;
     const groups = verbGroupsIn(sc, b);
-    const sents = sentencesIn(sc, b); const keySet = new Set(sents.map(z => z.key));
-    const sentText = k2 => (sents.find(z => z.key === k2) || {}).text;
-    const gHtml = groups.map((g, i) => {
-      const oor = g.keys.some(z => !keySet.has(z));
-      return `<div class="vg"><div class="vrow"><span class="gname">동사${i + 1}</span><input type="text" id="verb-${g.id}" data-verb="${g.id}" data-bid="${b.id}" value="${esc(g.verb || '')}" placeholder="상대를 ~하다" aria-label="동사${i + 1} 행동동사" ${dis}>${x('verbDel', `data-bid="${b.id}" data-g="${g.id}"`, `동사${i + 1} 삭제`)}</div>
-        <div class="src">${esc(g.keys.map(sentText).filter(Boolean).join(' '))}${oor ? ' <span class="oor">· 범위 밖</span>' : ''}</div></div>`;
-    }).join('');
-    const mHtml = [...(b.memos || [])].sort((m1, m2) => posCmp(m1.start, m2.start)).map(m => {
-      const oor = !inBeat(b, m.start) || !inBeat(b, m.end);
-      return `<div class="vm"><div class="src">“${esc(quoteIn(sc, b.sceneId, m))}”${oor ? ' <span class="oor">· 범위 밖</span>' : ''}</div><div class="vrow"><textarea id="bmemo-${m.id}" data-bmemo="${m.id}" data-bid="${b.id}" rows="2" aria-label="메모" ${dis}>${esc(m.text || '')}</textarea>${x('memoDel', `data-bid="${b.id}" data-m="${m.id}"`, '메모 삭제')}</div></div>`;
-    }).join('');
-    return `<article ${attrs}>${head(labelIn(b, nm), chipCls, esc(b.quote), ' quote full')}<div class="bt-ed">
-      <label class="fld"><span class="fl">목적</span><input type="text" id="purpose-${b.id}" data-purpose="${b.id}" value="${esc(b.purpose || '')}" placeholder="~하기 위해" ${dis}></label>
-      ${gHtml ? `<div class="fl">행동동사</div>${gHtml}` : '<p class="hint">이 비트 안의 문장을 드래그해 행동동사를 달 수 있습니다.</p>'}
-      ${mHtml ? `<div class="fl">메모</div>${mHtml}` : ''}
-      ${locked() || connect ? '' : `<div class="bt-foot"><button type="button" class="link" data-act="reselect" data-bid="${b.id}">범위 다시 선택</button><span class="spacer"></span><button type="button" class="link danger" data-act="beatDel" data-bid="${b.id}">삭제</button></div>`}</div></article>`;
+    const vRows = groups.length ? groups.map((g, i) => { const src = g.keys.map(sentText).filter(Boolean).join(' '); return `<div class="bt-row" data-vrow="${g.id}"><span class="bt-l">${i === 0 ? '행동동사' : ''}</span>
+      <span class="vline"><input type="text" class="bt-in vin" id="verb-${g.id}" data-verb="${g.id}" data-bid="${b.id}" value="${esc(g.verb || '')}" placeholder="상대를 ~하다" aria-label="행동동사" ${dis}>${src ? `<span class="vsrc">— ${esc(src)}</span>` : ''}</span>
+      ${x('verbDel', `data-bid="${b.id}" data-g="${g.id}"`, '이 행동동사 삭제')}</div>`; }).join('')
+      : `<div class="bt-row"><span class="bt-l">행동동사</span><span class="vline"><input type="text" class="bt-in vin" id="verbnew-${b.id}" data-verbnew="${b.id}" value="" placeholder="상대를 ~하다" aria-label="행동동사" ${dis}></span><span></span></div>`;
+    return `<article class="bt${connect && nodeSet.has(b.id) ? ' oncv' : ''}" data-bid="${b.id}" tabindex="-1"${connect && nodeSet.has(b.id) ? ' title="캔버스에 있음"' : ''}>
+      <div class="bt-top" draggable="${locked() ? 'false' : 'true'}"><span class="bt-q">${esc(b.quote)}</span>${x('beatDel', `data-bid="${b.id}"`, '비트 삭제')}</div>
+      <div class="bt-row"><span class="bt-l">목적</span><input type="text" class="bt-in" id="purpose-${b.id}" data-purpose="${b.id}" value="${esc(b.purpose || '')}" placeholder="~하기 위해" aria-label="목적" ${dis}><span></span></div>
+      ${vRows}</article>`;
   };
-  let html = '';
-  if (P.bsCompose && !locked()) html += `<form class="bt bsc kx compose" id="bsCompose"><div class="bt-h"><span class="bchip kx">Backstory</span></div><div class="bt-ed"><textarea id="bsNew" rows="3" placeholder="대본 밖에 있는 인물의 과거나 비등장 시간" aria-label="Backstory 내용"></textarea><div class="bt-foot"><span class="spacer"></span><button type="button" class="link" data-act="bsCancel">취소</button><button type="submit" class="sm pri">추가</button></div></div></form>`;
-  if (bs.length || P.bsCompose) html = `<div class="bsec">Backstory</div>` + html + bs.map(card).join('');
-  for (const sc0 of sc.scenes) { const list = sb.filter(b => b.sceneId === sc0.id); if (list.length) html += `<div class="bsec">${esc(sc0.title)}</div>${list.map(card).join('')}`; }
-  if (!sb.length && !bs.length && !P.bsCompose) html += '<p class="cat-ph">대본에서 문구를 드래그해 비트를 만드세요.</p>';
-  el.innerHTML = `<div class="pane-h"><h2>Beats</h2><span class="spacer"></span>${locked() ? '' : '<button type="button" class="sm ghost" data-act="bsAdd">+ Backstory</button>'}</div>
-    <div class="pane-b" id="beatsBody"><div class="bwrap">${html}</div></div>`;
+  el.innerHTML = `<div class="pane-h"><h2>Beats</h2></div><div class="pane-b" id="beatsBody"><div class="bwrap">${beatsIn(P.ui.sceneId).map(card).join('')}</div></div>`;
+  $$('#beats .vin').forEach(fitInput);
   if (keepTop != null) $('#beatsBody').scrollTop = keepTop;
   if (focusId && $('#' + focusId)) $('#' + focusId).focus({ preventScroll: true });
   if (P.flashBid) { const c = $(`#beats .bt[data-bid="${P.flashBid}"]`); P.flashBid = null; if (c) { c.scrollIntoView({ block: 'nearest' }); c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1400); } }
 }
-function refreshDone(b) {
-  const d = isComplete(b);
-  $$(`[data-cb="${b.id}"]`).forEach(x => { if (!isBS(b)) x.classList.toggle('hollow', !d); });
-}
-function openBeat(id, from) {
+const measureCtx = document.createElement('canvas').getContext('2d');
+function fitInput(inp) { const cs = getComputedStyle(inp); measureCtx.font = `600 ${cs.fontSize} ${cs.fontFamily}`; const w = measureCtx.measureText(inp.value || inp.placeholder || '').width; inp.style.width = Math.ceil(w * 1.08 + 18) + 'px'; }
+function refreshDone(b) { const d = isComplete(b); $$(`[data-ok="${b.id}"]`).forEach(x => { x.textContent = d ? '✓' : ''; x.setAttribute('aria-label', d ? '완료' : ''); }); }
+function focusBeat(id, from) {
   const b = beatOf(id); if (!b) return;
-  if (P.ui.openBeat !== id) { flushAllEdits(); P.ui.openBeat = id; log('beat_open', { beatId: id, from }); saveUiSoon(); }
-  P.flashBid = id;
-  if (P.ui.screen === 'collect') {
-    const ev = isBS(b) ? evOf(curScript(), b) : null;
-    const sid = isBS(b) ? (ev ? ev.sceneId : null) : b.sceneId;
-    if (sid && P.ui.sceneId !== sid) { P.ui.sceneId = sid; P.ui.viewport = null; log('scene_open', { sceneId: sid, from: 'beat' }); saveUiSoon(); P.scrollLine = isBS(b) ? ev.range.start.line : b.range.start.line; }
-    else if (sid && from !== 'script' && from !== 'marker') P.scrollLine = isBS(b) ? ev.range.start.line : b.range.start.line;
-    if (isBS(b)) { if (ev) P.flashRange = ev.range; } else P.flashHl = id;
-    renderJourney(); renderBeats(); renderScripts();
-  } else {
-    renderBeats();
-    const n = $(`#cvIn .mnode[data-bid="${id}"]`);
-    if (n) { n.scrollIntoView({ block: 'center', inline: 'center' }); n.classList.add('hov'); setTimeout(() => n.classList.remove('hov'), 1400); }
-    else if (from === 'pane') toast('캔버스로 끌어다 놓으면 노드가 됩니다', lastMouse);
-  }
+  log('beat_open', { beatId: id, from });
+  if (P.ui.sceneId !== b.sceneId) { P.ui.sceneId = b.sceneId; log('scene_open', { sceneId: b.sceneId, from: 'beat' }); saveUiSoon(); renderJourney(); }
+  P.flashBid = id; renderBeats();
+  if ($('#scripts')) { if (from !== 'script') P.scrollLine = b.range.start.line; P.flashHl = id; renderScripts(); }
+  else { const n = $(`#cvIn .mnode[data-bid="${id}"]`); if (n) { n.scrollIntoView({ block: 'center', inline: 'center' }); n.classList.add('hov'); setTimeout(() => n.classList.remove('hov'), 1400); } }
 }
-function closeBeat() { if (!P.ui.openBeat) return; flushAllEdits(); P.ui.openBeat = null; saveUiSoon(); renderBeats(); }
 
 /* beat persistence */
 const beatTimers = new Map(), beatSaved = new Map();
-function savedSnap(b) { return { purpose: b.purpose || '', text: b.text || '', verbs: new Map((b.verbs || []).map(g => [g.id, g.verb || ''])), memos: new Map((b.memos || []).map(m => [m.id, m.text || ''])) }; }
+function savedSnap(b) { return { purpose: b.purpose || '', verbs: new Map((b.verbs || []).map(g => [g.id, g.verb || ''])) }; }
 function saveBeatSoon(id, after) { clearTimeout(beatTimers.get(id)); beatTimers.set(id, setTimeout(() => { saveBeatNow(id); if (after) after(); }, 800)); }
 function saveBeatNow(id) {
   clearTimeout(beatTimers.get(id)); beatTimers.delete(id);
   const b = P.beats.get(id); if (!b) return;
   const prev = beatSaved.get(id) || savedSnap({});
   if ((b.purpose || '') !== prev.purpose) log('beat_edit', { beatId: id, field: 'purpose', before: prev.purpose, after: b.purpose || '' });
-  if (isBS(b) && (b.text || '') !== prev.text) log('backstory_edit', { beatId: id, before: prev.text, after: b.text || '' });
   for (const g of b.verbs || []) { const before = prev.verbs.get(g.id); if (before !== undefined && before !== (g.verb || '')) log('verb_edit', { beatId: id, groupId: g.id, before, after: g.verb || '' }); }
-  for (const m of b.memos || []) { const before = prev.memos.get(m.id); if (before !== undefined && before !== (m.text || '')) log('beat_memo_edit', { beatId: id, memoId: m.id, before, after: m.text || '' }); }
   beatSaved.set(id, savedSnap(b));
   b.updatedAt = now(); write(ref('beats', id), strip(b)); touchActive();
   refreshDone(b);
 }
-function newBeatBase(extra) { return { id: rid(), mode: curKind(), source: 'script', sceneId: null, range: null, quote: '', text: '', evidence: null, purpose: '', verbs: [], memos: [], createdAt: now(), updatedAt: now(), ...extra }; }
-function storeNewBeat(b) { P.beats.set(b.id, b); beatSaved.set(b.id, savedSnap(b)); write(ref('beats', b.id), strip(b)); touchActive(); }
 function deleteBeat(id) {
   const b = P.beats.get(id); if (!b) return;
-  const snap = beatSnapIn(curScript(), b, numMap());
+  const snap = beatSnapIn(curScript(), b, ordMap());
   const ls = mine(P.links).filter(l => l.beatId === id);
   ls.forEach(l => { P.links.delete(l.id); write(ref('links', l.id), DEL); });
   if (P.nodes.has(id)) { P.nodes.delete(id); write(ref('nodes', id), DEL); }
   clearTimeout(beatTimers.get(id)); beatTimers.delete(id);
   P.beats.delete(id); write(ref('beats', id), DEL);
-  log(isBS(b) ? 'backstory_delete' : 'beat_delete', { beatId: id, snapshot: snap, removedLinks: ls.map(l => l.id) });
-  if (P.ui.openBeat === id) P.ui.openBeat = null;
-  if (P.reselect === id) P.reselect = null;
-  saveUiSoon();
+  log('beat_delete', { beatId: id, snapshot: snap, removedLinks: ls.map(l => l.id) });
 }
 
-/* ---------- Scripts ---------- */
+/* ---------- Scripts (script sheet or Backstory note) ---------- */
 function renderScripts() {
   const el = $('#scripts'); if (!el) return;
+  if (P.ui.sceneId === BACKSTORY) { renderNote(el); return; }
   const sc = curScript();
-  const scene = sceneOf(P.ui.sceneId) || sc.scenes.find(s => s.isTarget) || sc.scenes[0];
-  P.ui.sceneId = scene.id;
-  const nm = numMap(); const target = sc.targetCharacter || '';
-  const bsAt = new Map(); // line -> backstories whose evidence starts there
-  for (const b of backstories()) { const e = evOf(sc, b); if (e && e.sceneId === scene.id) { const n = e.range.start.line; if (!bsAt.has(n)) bsAt.set(n, []); bsAt.get(n).push(b); } }
-  const info = scriptBeats().filter(b => b.sceneId === scene.id).map(b => {
-    const sents = sentencesIn(sc, b); const groups = verbGroupsIn(sc, b);
-    const gIdx = new Map(groups.map((g, i) => [g.id, i])); const keyG = new Map(); groups.forEach(g => g.keys.forEach(k => keyG.set(k, g.id)));
-    const first = new Map(); groups.forEach(g => { const s = sents.find(x => g.keys.includes(x.key)); if (s) first.set(s.key, g.id); });
-    return { b, sents, keyG, gIdx, first };
-  });
+  const scene = sceneOf(P.ui.sceneId);
+  const info = beatsIn(scene.id).map(b => { const sents = sentencesIn(sc, b); const keyG = new Map(); (b.verbs || []).forEach(g => g.keys.forEach(k => keyG.set(k, g.id))); return { b, sents, keyG }; });
   const sel = P.sel && P.sel.sceneId === scene.id ? P.sel : null;
   const stateAt = (n, o) => {
     const p = { line: n, offset: o };
     const I = info.find(x => inBeat(x.b, p)); if (!I) return { key: '' };
     const s = I.sents.find(x => x.line === n && o >= x.s && o <= x.e); const g = s ? I.keyG.get(s.key) : null;
-    const mu = (I.b.memos || []).some(m => posCmp(m.start, p) <= 0 && posCmp(p, m.end) <= 0);
-    return { key: I.b.id + '|' + (g || '') + '|' + (mu ? 1 : 0), I, s, g, mu };
+    return { key: I.b.id + '|' + (g || ''), I, g };
   };
   let lines = '';
   for (const l of scene.lines) {
@@ -878,31 +770,26 @@ function renderScripts() {
       const a = stateAt(l.n, i); let j = i, seg = '';
       while (j < t.length) {
         const c = j === i ? a : stateAt(l.n, j); if (c.key !== a.key) break;
-        if (c.I) {
-          if (posCmp(c.I.b.range.start, { line: l.n, offset: j }) === 0) seg += `<span class="bchip inl ${classIn(c.I.b, nm)}" aria-hidden="true">${labelIn(c.I.b, nm)}</span>`;
-          if (c.s && c.s.s === j && c.I.first.get(c.s.key)) seg += `<span class="glab" aria-hidden="true">동사${c.I.gIdx.get(c.I.first.get(c.s.key)) + 1}</span>`;
-        }
         const inSel = sel && posCmp(sel.start, { line: l.n, offset: j }) <= 0 && posCmp({ line: l.n, offset: j }, sel.end) <= 0;
         seg += `<span class="c${inSel ? ' selx' : ''}" data-o="${j}">${esc(t[j])}</span>`; j++;
       }
-      out += a.I ? `<span class="bk ${classIn(a.I.b, nm)}${a.g ? ' vb' : ''}${a.mu ? ' mu' : ''}${P.reselect === a.I.b.id ? ' resel' : ''} b-${a.I.b.id}" data-bk="${a.I.b.id}">${seg}</span>` : seg;
+      const vt = a.g ? ((a.I.b.verbs || []).find(g => g.id === a.g) || {}).verb : '';
+      out += a.I ? `<span class="bk${a.g ? ' vb g-' + a.g : ''} b-${a.I.b.id}" data-bk="${a.I.b.id}"${a.g && vt ? ` title="${esc(vt)}"` : ''}>${seg}</span>` : seg;
       i = j;
     }
+    // margin bracket: the way actors mark a beat on a paper script
+    const cov = info.filter(x => x.b.range.start.line <= l.n && l.n <= x.b.range.end.line);
+    const br = cov.length ? ` on${cov.some(x => x.b.range.start.line === l.n) ? ' brt' : ''}${cov.some(x => x.b.range.end.line === l.n) ? ' brb' : ''} ${cov.map(x => 'b-' + x.b.id).join(' ')}` : '';
     const isDir = l.kind === 'direction';
-    const tl = !isDir && P.ui.highlight && target && l.speaker === target;
-    const marks = (bsAt.get(l.n) || []).map(b => `<button type="button" class="bsm" data-bsm="${b.id}" title="Backstory: ${esc(b.text || '')}" aria-label="Backstory 보기"></button>`).join('');
-    lines += `<div class="ln${isDir ? ' dir' : ''}${tl ? ' tline' : ''}" data-n="${l.n}"><span class="no">${marks}${l.n}</span><div class="lt">${!isDir && l.speaker ? `<span class="spk">${esc(l.speaker)}</span>` : ''}${out}</div></div>`;
+    lines += `<div class="ln${isDir ? ' dir' : ''}" data-n="${l.n}"><span class="no">${l.n}</span><span class="br${br}"${cov.length ? ` data-bk="${cov[0].b.id}"` : ''}></span><div class="lt">${!isDir && l.speaker ? `<span class="spk">${esc(l.speaker)}</span>` : ''}${out}</div></div>`;
   }
-  const rb = P.reselect && beatOf(P.reselect);
-  el.innerHTML = `<div class="pane-h"><h2>Scripts</h2><span class="sub">${esc(scene.title)}</span><span class="spacer"></span>${target ? `<label class="tgl"><input type="checkbox" id="hlTarget" ${P.ui.highlight ? 'checked' : ''}> ${esc(target)} 대사 강조</label>` : ''}</div>
-    ${rb ? `<div class="resel-bar" role="status">${labelIn(rb, nm)} 범위 다시 선택 중 · 새 범위를 드래그하세요 <button type="button" class="sm" data-act="cancelResel">취소</button></div>` : ''}
+  el.innerHTML = `<div class="pane-h"><h2>Scripts</h2></div>
     <div class="pane-b script-scroll" id="scriptScroll"><div class="sheet script" id="scriptText" data-scene="${esc(scene.id)}"><h3 class="scene-title">${esc(scene.title)}</h3>${lines}</div></div>`;
   const ss = $('#scriptScroll');
   if (P.scrollLine != null) { const ln = ss.querySelector(`.ln[data-n="${P.scrollLine}"]`); if (ln) ss.scrollTop = ln.offsetTop - 80; P.scrollLine = null; }
   else if (P.scrollMem[scene.id] != null) ss.scrollTop = P.scrollMem[scene.id];
   ss.addEventListener('scroll', onScriptScroll, { passive: true });
-  if (P.flashHl) { const id = P.flashHl; P.flashHl = null; $$('.b-' + id).forEach(x => x.classList.add('flash')); setTimeout(() => $$('.b-' + id).forEach(x => x.classList.remove('flash')), 1500); }
-  if (P.flashRange) { const r = P.flashRange; P.flashRange = null; const cs = $$('#scriptText .c').filter(c => { const p = { line: +c.closest('.ln').dataset.n, offset: +c.dataset.o }; return posCmp(r.start, p) <= 0 && posCmp(p, r.end) <= 0; }); cs.forEach(c => c.classList.add('evx')); setTimeout(() => cs.forEach(c => c.classList.remove('evx')), 1800); }
+  if (P.flashHl) { const id = P.flashHl; P.flashHl = null; $$('.b-' + id).forEach(x => x.classList.add('flash', 'hov')); setTimeout(() => $$('.b-' + id).forEach(x => x.classList.remove('flash', 'hov')), 1500); }
   setTimeout(computeViewport, 300);
 }
 let vpTimer = null;
@@ -912,20 +799,76 @@ function onScriptScroll() {
   clearTimeout(vpTimer); vpTimer = setTimeout(computeViewport, 2000);
 }
 function computeViewport() {
-  const ss = $('#scriptScroll'); if (!ss) return;
+  const ss = $('#scriptScroll'); if (!ss || P.ui.sceneId === BACKSTORY) return;
   const top = ss.scrollTop, bot = top + ss.clientHeight; let from = null, to = null;
   for (const e of $$('.ln', ss)) { const y = e.offsetTop, h = e.offsetHeight; if (y + h > top && y < bot) { const n = +e.dataset.n; if (from == null) from = n; to = n; } }
   const vp = { sceneId: P.ui.sceneId, from, to }; const prev = P.ui.viewport;
   if (!prev || prev.sceneId !== vp.sceneId || prev.from !== vp.from || prev.to !== vp.to) { P.ui.viewport = vp; log('viewport', vp); saveUiSoon(); }
 }
-function openScene(id, from) {
-  if (P.ui.sceneId === id) return;
-  P.ui.sceneId = id; P.sel = null; hideFmenu(); P.ui.viewport = null;
-  log('scene_open', { sceneId: id, from });
-  saveUiSoon(); renderJourney(); renderScripts();
-}
 
-/* text selection → beat / verb / memo */
+/* Backstory note */
+const noteSaved = new Map(); let noteTimer = null, notePrev = null;
+function renderNote(el) {
+  el.innerHTML = `<div class="pane-h"><h2>Scripts</h2></div>
+    <div class="pane-b script-scroll" id="scriptScroll"><div class="sheet note"><h3 class="scene-title" style="padding-left:0">Backstory</h3>
+      <div class="note-wrap"><div class="note-bd" id="noteBd" aria-hidden="true"></div><textarea class="note-ta" id="bsNote" placeholder="인물의 과거, 비등장 시간을 자유롭게 적으세요" aria-label="Backstory" ${locked() ? 'disabled' : ''}></textarea></div></div></div>`;
+  const ta = $('#bsNote'); ta.value = noteText(); paintNote(); autosizeNote();
+}
+function autosizeNote() { const ta = $('#bsNote'); if (!ta) return; ta.style.height = 'auto'; ta.style.height = Math.max(ta.scrollHeight, 288) + 'px'; }
+function paintNote() {
+  const bd = $('#noteBd'); if (!bd) return;
+  const text = noteText(); const ls = lineStarts(text); const sc = curScript();
+  const marks = new Array(text.length).fill(null);
+  for (const b of beatsIn(BACKSTORY)) {
+    if (b.detached) continue;
+    const a = toAbs(ls, b.range.start), z = toAbs(ls, b.range.end);
+    const keyG = new Map(); (b.verbs || []).forEach(g => g.keys.forEach(k => keyG.set(k, g.id)));
+    const sents = sentencesIn(sc, b);
+    for (let i = a; i <= z && i < text.length; i++) { const p = fromAbs(ls, i); const s = sents.find(x => x.line === p.line && p.offset >= x.s && p.offset <= x.e); marks[i] = { b: b.id, g: s ? keyG.get(s.key) || null : null }; }
+  }
+  let html = '', i = 0;
+  while (i < text.length) {
+    const m = marks[i]; let j = i; while (j < text.length && JSON.stringify(marks[j]) === JSON.stringify(m)) j++;
+    const seg = esc(text.slice(i, j));
+    html += m ? `<span class="bk${m.g ? ' vb g-' + m.g : ''} b-${m.b}">${seg}</span>` : seg;
+    i = j;
+  }
+  bd.innerHTML = html + '​';
+}
+// keep Backstory beats on their words while the participant edits the note
+function reanchor(prevText, text) {
+  const pls = lineStarts(prevText), nls = lineStarts(text);
+  for (const b of beatsIn(BACKSTORY)) {
+    const raw = b.raw || ''; if (!raw) continue;
+    const oa = toAbs(pls, b.range.start);
+    let na = -1, best = Infinity, k = text.indexOf(raw);
+    while (k >= 0) { if (Math.abs(k - oa) < best) { best = Math.abs(k - oa); na = k; } k = text.indexOf(raw, k + 1); }
+    if (na < 0) { if (!b.detached) { b.detached = true; b._dirty = true; } continue; }
+    if (na === oa && !b.detached) continue;
+    const d = na - oa;
+    b.range = { start: fromAbs(nls, na), end: fromAbs(nls, na + raw.length - 1) };
+    b.verbs = (b.verbs || []).map(g => ({ ...g, keys: g.keys.map(key => { const [ln, off] = key.split(':').map(Number); const p = fromAbs(nls, toAbs(pls, { line: ln, offset: off }) + d); return p.line + ':' + p.offset; }) }));
+    b.detached = false; b._dirty = true;
+  }
+}
+function saveNoteNow() {
+  clearTimeout(noteTimer); noteTimer = null;
+  const k = curKind(); const n = P.notes.get(k) || { id: k, mode: k, text: '' };
+  const before = noteSaved.get(k) || '';
+  if (before !== n.text) log('backstory_edit', { before, after: n.text });
+  noteSaved.set(k, n.text); n.updatedAt = now(); P.notes.set(k, n); write(ref('notes', k), strip(n));
+  for (const b of beatsIn(BACKSTORY)) if (b._dirty) { delete b._dirty; b.updatedAt = now(); write(ref('beats', b.id), strip(b)); }
+  touchActive();
+}
+document.addEventListener('input', e => {
+  if (MODE !== 'participant' || e.target.id !== 'bsNote' || locked()) return;
+  const k = curKind(); const n = P.notes.get(k) || { id: k, mode: k, text: '' };
+  const prev = n.text || ''; n.text = e.target.value; P.notes.set(k, n);
+  reanchor(prev, n.text); paintNote(); autosizeNote();
+  clearTimeout(noteTimer); noteTimer = setTimeout(() => { saveNoteNow(); renderBeats(); }, 800);
+});
+
+/* text selection → beat / action verb (script sheet and Backstory note) */
 function scriptSel() {
   const box = $('#scriptText'); const s = window.getSelection();
   if (!box || !s || s.rangeCount === 0 || s.isCollapsed) return null;
@@ -936,61 +879,58 @@ function scriptSel() {
   const pos = c => ({ line: +c.closest('.ln').dataset.n, offset: +c.dataset.o });
   return { sceneId: box.dataset.scene, start: pos(cs[0]), end: pos(cs[cs.length - 1]) };
 }
+function noteSel() {
+  const ta = $('#bsNote'); if (!ta) return null;
+  let a = ta.selectionStart, z = ta.selectionEnd; const t = ta.value;
+  while (a < z && /\s/.test(t[a])) a++; while (z > a && /\s/.test(t[z - 1])) z--;
+  if (z <= a) return null;
+  const ls = lineStarts(t);
+  return { sceneId: BACKSTORY, start: fromAbs(ls, a), end: fromAbs(ls, z - 1) };
+}
 function paintSel() {
   $$('#scriptText .selx').forEach(x => x.classList.remove('selx'));
-  if (!P.sel) return;
+  if (!P.sel || P.sel.sceneId === BACKSTORY) return;
   $$('#scriptText .c').forEach(c => { const p = { line: +c.closest('.ln').dataset.n, offset: +c.dataset.o }; if (posCmp(P.sel.start, p) <= 0 && posCmp(p, P.sel.end) <= 0) c.classList.add('selx'); });
 }
 function placeFmenu() {
   const m = $('#fmenu'); const last = $$('#scriptText .selx').pop();
   const rect = last ? last.getBoundingClientRect() : { right: lastMouse.x, bottom: lastMouse.y };
   m.hidden = false;
-  const w = m.offsetWidth || 220, h = m.offsetHeight || 40;
+  const w = m.offsetWidth || 160, h = m.offsetHeight || 40;
   m.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, rect.right + 6)) + 'px';
   m.style.top = Math.max(8, Math.min(window.innerHeight - h - 8, rect.bottom + 6)) + 'px';
 }
-function showFmenu(stage, note) {
-  const m = $('#fmenu'); P.fmenuStage = stage; const nm = numMap();
+function showFmenu(stage) {
+  const m = $('#fmenu'); P.fmenuStage = stage;
   const x = '<button type="button" data-f="close" aria-label="닫기">✕</button>';
-  const bsBtn = '<button type="button" data-f="bs">Backstory</button>';
-  if (stage === 'new') m.innerHTML = `<button type="button" data-f="mkbeat">비트로 만들기</button>${bsBtn}${x}`;
-  else if (stage === 'in') { const b = beatOf(P.selBeat); m.innerHTML = `<span class="lab">${b ? labelIn(b, nm) : ''} 안에서</span><button type="button" data-f="verb">행동동사</button><button type="button" data-f="memo">메모</button>${bsBtn}${x}`; }
-  else if (stage === 'overlap') m.innerHTML = `<span class="lab">${esc(note || '')}</span>${bsBtn}${x}`;
-  else if (stage === 'resel') { const b = beatOf(P.reselect); m.innerHTML = `<button type="button" data-f="resel">${b ? labelIn(b, nm) : ''} 범위를 여기로 바꾸기</button>${x}`; }
-  else if (stage === 'bs') m.innerHTML = `<form id="fmBs" class="fm-bs"><span class="lab">Backstory · 이 대사에서 떠올린 인물의 과거</span><textarea id="fmBsText" rows="3" aria-label="Backstory 내용"></textarea><div class="fm-row"><span class="spacer"></span><button type="button" data-f="close">취소</button><button type="submit" class="pri">추가</button></div></form>`;
+  m.innerHTML = stage === 'new' ? `<button type="button" data-f="mkbeat">비트로 만들기</button>${x}` : `<button type="button" data-f="verb">행동동사</button>${x}`;
   placeFmenu();
-  if (stage === 'bs') $('#fmBsText').focus();
 }
 function hideFmenu() { const m = $('#fmenu'); if (m) m.hidden = true; P.fmenuStage = null; }
 function clearSel() { P.sel = null; P.selBeat = null; hideFmenu(); $$('#scriptText .selx').forEach(x => x.classList.remove('selx')); }
 function decideMenu(logIt = true) {
   const s = P.sel; if (!s) return;
-  const over = scriptBeats().filter(b => b.sceneId === s.sceneId && !(posCmp(b.range.end, s.start) < 0 || posCmp(s.end, b.range.start) < 0));
-  const pos = { sceneId: s.sceneId, start: s.start, end: s.end };
-  if (P.reselect) {
-    const others = over.filter(b => b.id !== P.reselect);
-    if (others.length) { log('beat_overlap_rejected', { ...pos, with: others[0].id, reselect: P.reselect }); toast(`${labelIn(others[0], numMap())}와 겹쳐서 범위를 바꿀 수 없습니다`, lastMouse); clearSel(); return; }
-    if (logIt) log('beat_select_open', { ...pos, reselect: P.reselect });
-    showFmenu('resel'); return;
-  }
-  if (!over.length) { if (logIt) log('beat_select_open', pos); P.selBeat = null; showFmenu('new'); return; }
+  const over = beatsIn(s.sceneId).filter(b => !b.detached && !(posCmp(b.range.end, s.start) < 0 || posCmp(s.end, b.range.start) < 0));
+  if (!over.length) { if (logIt) log('beat_select_open', { sceneId: s.sceneId, start: s.start, end: s.end }); P.selBeat = null; showFmenu('new'); return; }
   const b = over[0];
   if (over.length === 1 && posCmp(b.range.start, s.start) <= 0 && posCmp(s.end, b.range.end) <= 0) {
     if (logIt) log('beat_inner_select_open', { beatId: b.id, start: s.start, end: s.end });
     P.selBeat = b.id; showFmenu('in'); return;
   }
-  // partial overlap: no new beat, but Backstory is still possible
-  if (logIt) log('beat_overlap_rejected', { start: s.start, end: s.end, with: b.id });
-  P.selBeat = null; showFmenu('overlap', `${labelIn(b, numMap())}와 겹쳐서 비트를 만들 수 없습니다`);
+  // partial overlap: nothing to offer
+  if (logIt) log('beat_overlap_rejected', { sceneId: s.sceneId, start: s.start, end: s.end, with: b.id });
+  clearSel();
 }
 function createBeat() {
   const s = P.sel; if (!s) return;
-  const b = newBeatBase({ sceneId: s.sceneId, range: { start: s.start, end: s.end } });
-  b.quote = beatQuoteIn(curScript(), b);
-  storeNewBeat(b);
+  const sc = curScript();
+  const b = { id: rid(), mode: curKind(), sceneId: s.sceneId, range: { start: s.start, end: s.end }, quote: '', raw: '', purpose: '', verbs: [], createdAt: now(), updatedAt: now() };
+  b.quote = beatQuoteIn(sc, b); b.raw = quoteIn(sc, b.sceneId, b.range, '\n');
+  P.beats.set(b.id, b); beatSaved.set(b.id, savedSnap(b)); write(ref('beats', b.id), strip(b)); touchActive();
   log('beat_create', { beatId: b.id, sceneId: b.sceneId, range: b.range, quote: b.quote });
-  clearSel(); P.ui.openBeat = b.id; P.flashBid = b.id; saveUiSoon();
-  renderJourney(); renderBeats(); renderScripts();
+  clearSel(); P.flashBid = b.id;
+  if (s.sceneId === BACKSTORY) { const ta = $('#bsNote'); if (ta) ta.setSelectionRange(ta.selectionEnd, ta.selectionEnd); }
+  renderBeats(); if (s.sceneId === BACKSTORY) paintNote(); else renderScripts();
   const i = $('#purpose-' + b.id); if (i) i.focus({ preventScroll: true });
 }
 function assignVerb() {
@@ -1001,46 +941,31 @@ function assignVerb() {
   for (const g of b.verbs || []) {
     const moved = g.keys.filter(k => keys.includes(k));
     if (moved.length) { log('verb_remove', { beatId: b.id, groupId: g.id, sentences: moved, reason: 'reassigned' }); g.keys = g.keys.filter(k => !keys.includes(k)); }
-    if (g.keys.length) kept.push(g);
+    if (g.keys.length || !moved.length) kept.push(g);
   }
-  const g = { id: rid(), keys, verb: '' };
-  b.verbs = [...kept, g];
+  // a verb typed before any sentence was chosen takes the first sentences chosen for it
+  let g = kept.find(x => !x.keys.length);
+  if (g) g.keys = keys; else { g = { id: rid(), keys, verb: '' }; kept.push(g); }
+  b.verbs = kept;
   log('verb_assign', { beatId: b.id, groupId: g.id, sentences: keys });
-  clearSel(); saveBeatNow(b.id); P.ui.openBeat = b.id; saveUiSoon();
-  renderJourney(); renderBeats(); renderScripts();
+  clearSel(); saveBeatNow(b.id);
+  if (b.sceneId === BACKSTORY) { const ta = $('#bsNote'); if (ta) ta.setSelectionRange(ta.selectionEnd, ta.selectionEnd); }
+  renderBeats(); if (b.sceneId === BACKSTORY) paintNote(); else renderScripts();
   const i = $('#verb-' + g.id); if (i) { i.scrollIntoView({ block: 'nearest' }); i.focus({ preventScroll: true }); }
 }
-function addMemo() {
-  const b = beatOf(P.selBeat); const s = P.sel; if (!b || !s) { clearSel(); return; }
-  const m = { id: rid(), start: s.start, end: s.end, text: '', createdAt: now() };
-  b.memos = [...(b.memos || []), m];
-  log('beat_memo_create', { beatId: b.id, memoId: m.id, start: m.start, end: m.end, quote: quoteIn(curScript(), b.sceneId, m) });
-  clearSel(); saveBeatNow(b.id); P.ui.openBeat = b.id; saveUiSoon();
-  renderBeats(); renderScripts();
-  const t = $('#bmemo-' + m.id); if (t) { t.scrollIntoView({ block: 'nearest' }); t.focus({ preventScroll: true }); }
-}
-function changeRange() {
-  const b = beatOf(P.reselect); const s = P.sel; if (!b || !s) { clearSel(); return; }
-  const before = b.range;
-  b.range = { start: s.start, end: s.end }; b.quote = beatQuoteIn(curScript(), b); b.updatedAt = now();
-  write(ref('beats', b.id), strip(b));
-  log('beat_range_change', { beatId: b.id, before, after: b.range, quote: b.quote });
-  P.reselect = null; clearSel(); P.ui.openBeat = b.id; P.flashBid = b.id; saveUiSoon(); touchActive();
-  renderJourney(); renderBeats(); renderScripts();
-}
-function cancelReselect(reason) { if (!P.reselect) return; log('beat_select_cancel', { reason, beatId: P.reselect }); P.reselect = null; clearSel(); renderScripts(); }
 document.addEventListener('mouseup', e => {
   if (MODE !== 'participant' || P.ui.screen !== 'collect' || locked()) return;
   if (e.target.closest('#fmenu')) return;
-  if (!e.target.closest('#scriptText')) { if (P.sel && !e.target.closest('#fmenu')) clearSel(); return; }
+  if (e.target.id === 'bsNote') { setTimeout(() => { const s = noteSel(); if (!s) { clearSel(); return; } P.sel = s; decideMenu(true); }, 0); return; }
+  if (!e.target.closest('#scriptText')) { if (P.sel) clearSel(); return; }
   if (e.shiftKey && P.sel) return;
   const s = scriptSel();
-  if (!s) {
-    const bk = e.target.closest('[data-bk]'); clearSel();
-    if (bk && !P.reselect) openBeat(bk.dataset.bk, 'script');
-    return;
-  }
+  if (!s) { const bk = e.target.closest('[data-bk]'); clearSel(); if (bk) focusBeat(bk.dataset.bk, 'script'); return; }
   P.sel = s; window.getSelection().removeAllRanges(); paintSel(); decideMenu(true);
+});
+document.addEventListener('keyup', e => {
+  if (MODE !== 'participant' || e.target.id !== 'bsNote' || !e.shiftKey) return;
+  const s = noteSel(); if (s) { P.sel = s; decideMenu(true); }
 });
 document.addEventListener('mousedown', e => {
   if (MODE !== 'participant' || P.ui.screen !== 'collect' || !e.shiftKey || !P.sel) return;
@@ -1050,42 +975,12 @@ document.addEventListener('mousedown', e => {
   if (posCmp(p, P.sel.start) < 0) P.sel.start = p; else if (posCmp(p, P.sel.end) > 0) P.sel.end = p;
   paintSel(); decideMenu(false);
 });
+$('#fmenu').addEventListener('mousedown', e => e.preventDefault()); // keep the note's selection while clicking the menu
 $('#fmenu').addEventListener('click', e => {
   const f = e.target.closest('[data-f]'); if (!f) return;
   if (f.dataset.f === 'close' || !P.sel) { clearSel(); return; }
   if (f.dataset.f === 'mkbeat') createBeat();
   else if (f.dataset.f === 'verb') assignVerb();
-  else if (f.dataset.f === 'memo') addMemo();
-  else if (f.dataset.f === 'resel') changeRange();
-  else if (f.dataset.f === 'bs') { log('backstory_select_open', { sceneId: P.sel.sceneId, start: P.sel.start, end: P.sel.end }); showFmenu('bs'); }
-});
-$('#fmenu').addEventListener('submit', e => {
-  if (e.target.id !== 'fmBs') return;
-  e.preventDefault();
-  const s = P.sel; const text = ($('#fmBsText') || {}).value.trim();
-  if (!s) { clearSel(); return; }
-  if (!text) { $('#fmBsText').focus(); return; }
-  const range = { start: s.start, end: s.end };
-  createBackstory(text, { sceneId: s.sceneId, range, quote: quoteIn(curScript(), s.sceneId, range) }, 'script');
-  clearSel();
-});
-$('#fmenu').addEventListener('keydown', e => {
-  if (e.target.id === 'fmBsText' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#fmBs').requestSubmit(); }
-});
-
-/* Backstory: added from a script selection (evidence = that range) or from the Beats pane (no evidence) */
-function createBackstory(text, evidence, from) {
-  const b = newBeatBase({ source: 'backstory', sceneId: BACKSTORY, text, evidence: evidence || null });
-  storeNewBeat(b);
-  log('backstory_create', { beatId: b.id, text, evidence: b.evidence, from });
-  P.bsCompose = false; P.flashBid = b.id;
-  if (P.ui.screen === 'collect') { renderBeats(); renderScripts(); } else { renderBeats(); }
-}
-document.addEventListener('submit', e => {
-  if (MODE !== 'participant' || e.target.id !== 'bsCompose') return;
-  e.preventDefault(); if (locked()) return;
-  const text = $('#bsNew').value.trim(); if (!text) { $('#bsNew').focus(); return; }
-  createBackstory(text, null, 'pane');
 });
 
 /* ---------- participant: shared click/input handlers ---------- */
@@ -1098,77 +993,45 @@ document.addEventListener('click', e => {
     flushAllEdits();
     P.run.taskStartAt = now(); write(P.runRef, { taskStartAt: P.run.taskStartAt }, 'update');
     log('task_start', {}); flush();
-    resetUi(); P.sel = null; P.reselect = null; saveUiSoon(); renderParticipant(); return;
+    resetUi(); P.sel = null; saveUiSoon(); renderParticipant(); return;
   }
-  const jt = e.target.closest('[data-jtog]');
-  if (jt) { const id = jt.dataset.jtog; const open = !P.jOpen.has(id); if (open) P.jOpen.add(id); else P.jOpen.delete(id); log('journey_toggle', { sceneId: id, open }); renderJourney(); return; }
-  const jb = e.target.closest('[data-jb]'); if (jb) { openBeat(jb.dataset.jb, 'journey'); return; }
+  if (act === 'agentToggle') { flushAllEdits(); P.ui.agentOpen = !P.ui.agentOpen; log(P.ui.agentOpen ? 'agent_open' : 'agent_close', {}); saveUiSoon(); if (P.ui.agentOpen) markShown(); renderTop(); renderAgent(); return; }
   const j = e.target.closest('[data-jscene]'); if (j) { openScene(j.dataset.jscene, 'journey'); return; }
-  const bm = e.target.closest('[data-bsm]'); if (bm) { openBeat(bm.dataset.bsm, 'marker'); return; }
-  const be = e.target.closest('[data-bsev]');
-  if (be) { const b = beatOf(be.dataset.bsev); const ev = b && evOf(curScript(), b); log('backstory_evidence_open', { beatId: be.dataset.bsev });
-    if (ev) { if (P.ui.screen !== 'collect') { switchScreen('collect'); } if (P.ui.sceneId !== ev.sceneId) { P.ui.sceneId = ev.sceneId; log('scene_open', { sceneId: ev.sceneId, from: 'evidence' }); saveUiSoon(); } P.scrollLine = ev.range.start.line; P.flashRange = ev.range; renderJourney(); renderScripts(); }
-    return; }
-  if (act === 'cancelResel') { cancelReselect('cancel_button'); return; }
   if (!locked()) {
-    if (act === 'bsAdd') { P.bsCompose = true; log('backstory_compose_open', {}); renderBeats(); const i = $('#bsNew'); if (i) i.focus(); return; }
-    if (act === 'bsCancel') { P.bsCompose = false; renderBeats(); return; }
-    if (act === 'beatDel' || act === 'bsDel') { if (!armConfirm(t, '정말 삭제')) return; deleteBeat(t.dataset.bid); renderAllCurrent(); return; }
+    if (act === 'beatDel') { if (!armConfirm(t, '삭제')) return; deleteBeat(t.dataset.bid); renderBeats(); if ($('#scripts')) renderScripts(); if ($('#conn')) { renderConn(); renderAgent(); } return; }
     if (act === 'verbDel') {
       const b = beatOf(t.dataset.bid); if (!b) return; const g = (b.verbs || []).find(x => x.id === t.dataset.g);
       b.verbs = (b.verbs || []).filter(x => x.id !== t.dataset.g);
       log('verb_remove', { beatId: b.id, groupId: t.dataset.g, sentences: g ? g.keys : [], verb: g ? g.verb : '', reason: 'deleted' });
-      saveBeatNow(b.id); renderAllCurrent(); return;
+      saveBeatNow(b.id); renderBeats(); if ($('#scripts')) { if (b.sceneId === BACKSTORY) paintNote(); else renderScripts(); } return;
     }
-    if (act === 'memoDel') {
-      const b = beatOf(t.dataset.bid); if (!b) return; const m = (b.memos || []).find(x => x.id === t.dataset.m);
-      b.memos = (b.memos || []).filter(x => x.id !== t.dataset.m);
-      log('beat_memo_delete', { beatId: b.id, memoId: t.dataset.m, quote: m ? quoteIn(curScript(), b.sceneId, m) : '', text: m ? m.text : '' });
-      saveBeatNow(b.id); renderAllCurrent(); return;
-    }
-    if (act === 'reselect') {
-      const b = beatOf(t.dataset.bid); if (!b) return;
-      flushAllEdits(); clearSel();
-      P.reselect = b.id; log('beat_reselect_start', { beatId: b.id, range: b.range });
-      if (P.ui.sceneId !== b.sceneId) { P.ui.sceneId = b.sceneId; log('scene_open', { sceneId: b.sceneId, from: 'reselect' }); saveUiSoon(); renderJourney(); }
-      P.scrollLine = b.range.start.line; renderScripts(); return;
-    }
-  }
-  if (t) return;
-  const card = e.target.closest('#beats .bt');
-  if (card) {
-    if (card.id === 'bsCompose' || e.target.closest('input,textarea,select,button,.bt-ed')) return;
-    const id = card.dataset.bid;
-    if (P.ui.openBeat === id && e.target.closest('.bt-h')) { closeBeat(); return; }
-    openBeat(id, 'pane');
   }
 });
 document.addEventListener('input', e => {
   if (MODE !== 'participant' || locked()) return;
   const t = e.target;
   if (t.dataset.purpose) { const b = beatOf(t.dataset.purpose); if (!b) return; b.purpose = t.value; saveBeatSoon(b.id); return; }
-  if (t.dataset.verb) { const b = beatOf(t.dataset.bid); const g = b && (b.verbs || []).find(x => x.id === t.dataset.verb); if (!g) return; g.verb = t.value; saveBeatSoon(b.id); return; }
-  if (t.dataset.bmemo) { const b = beatOf(t.dataset.bid); const m = b && (b.memos || []).find(x => x.id === t.dataset.bmemo); if (!m) return; m.text = t.value; saveBeatSoon(b.id); return; }
-  if (t.dataset.bstext) {
-    const b = beatOf(t.dataset.bstext); if (!b) return; b.text = t.value;
-    saveBeatSoon(b.id, () => { if (P.ui.screen === 'connect') renderConn(); });
-    return;
+  if (t.dataset.verbnew) {
+    // first typing in the empty field creates a verb not yet tied to sentences
+    const b = beatOf(t.dataset.verbnew); if (!b) return; fitInput(t);
+    const g = { id: rid(), keys: [], verb: t.value }; b.verbs = [...(b.verbs || []), g];
+    delete t.dataset.verbnew; t.dataset.verb = g.id; t.dataset.bid = b.id; t.id = 'verb-' + g.id;
+    log('verb_assign', { beatId: b.id, groupId: g.id, sentences: [] }); saveBeatSoon(b.id); return;
   }
+  if (t.dataset.verb) { fitInput(t); const b = beatOf(t.dataset.bid); const g = b && (b.verbs || []).find(x => x.id === t.dataset.verb); if (!g) return; g.verb = t.value; saveBeatSoon(b.id); return; }
   if (t.dataset.iname || t.dataset.ibody) { const it = P.interps.get(t.dataset.iname || t.dataset.ibody); if (!it) return; if (t.dataset.iname) it.name = t.value; else it.body = t.value; clearTimeout(interpTimers.get(it.id)); interpTimers.set(it.id, setTimeout(() => { saveInterpNow(it.id); renderAgent(); }, 800)); return; }
   if (t.dataset.reason) { const d = P.decisions.find(x => x.id === t.dataset.reason); if (!d) return; d.reason = t.value; clearTimeout(reasonTimers.get(d.id)); reasonTimers.set(d.id, setTimeout(() => { write(ref('decisions', d.id), strip(d)); log('ref_decision', { requestId: d.requestId, cardId: d.cardId, interpId: d.interpId, decision: d.decision, reason: d.reason, reasonOnly: true }); }, 900)); }
 });
 document.addEventListener('focusout', e => {
   if (MODE !== 'participant') return;
   const d = e.target.dataset || {};
-  const bid = d.purpose || d.bid || d.bstext;
-  if (bid && beatTimers.has(bid)) { saveBeatNow(bid); if (P.ui.screen === 'connect') setTimeout(() => { if (!typing()) renderConn(); }, 0); }
-});
-document.addEventListener('change', e => {
-  if (MODE !== 'participant') return;
-  if (e.target.id === 'hlTarget') { P.ui.highlight = e.target.checked; saveUiSoon(); renderScripts(); }
+  const bid = d.purpose || d.bid;
+  if (bid && beatTimers.has(bid)) { saveBeatNow(bid); if ($('#conn')) setTimeout(() => { if (!typing()) renderConn(); }, 0); }
+  if (e.target.id === 'bsNote' && noteTimer) { saveNoteNow(); setTimeout(renderBeats, 0); } // after focus has moved, so renderBeats keeps it
 });
 document.addEventListener('mouseover', e => {
   if (MODE !== 'participant') return;
+  const vr = e.target.closest('[data-vrow]'); if (vr) { $$('.g-' + vr.dataset.vrow).forEach(x => x.classList.add('hov')); return; }
   const a = e.target.closest('[data-bid],[data-bk]'); if (!a) return;
   const id = a.dataset.bid || a.dataset.bk;
   $$('.b-' + id).forEach(x => x.classList.add('hov'));
@@ -1176,17 +1039,16 @@ document.addEventListener('mouseover', e => {
 });
 document.addEventListener('mouseout', e => {
   if (MODE !== 'participant') return;
-  if (e.target.closest('[data-bid],[data-bk]')) $$('#root .hov').forEach(x => x.classList.remove('hov'));
+  if (e.target.closest('[data-bid],[data-bk],[data-vrow]')) $$('#root .hov').forEach(x => x.classList.remove('hov'));
 });
 
 /* drag & drop: beats → canvas */
 let DRAG = null;
 document.addEventListener('dragstart', e => {
   if (MODE !== 'participant' || locked()) return;
-  const card = e.target.closest && e.target.closest('#beats .bt');
-  if (!card) return;
-  if (e.target.closest('input,textarea,select,button')) { e.preventDefault(); return; }
-  DRAG = { kind: 'beat', id: card.dataset.bid }; e.dataTransfer.setData('text/plain', 'beat:' + DRAG.id); e.dataTransfer.effectAllowed = 'copy';
+  const top = e.target.closest && e.target.closest('#beats .bt-top');
+  if (!top) return;
+  DRAG = { kind: 'beat', id: top.closest('.bt').dataset.bid }; e.dataTransfer.setData('text/plain', 'beat:' + DRAG.id); e.dataTransfer.effectAllowed = 'copy';
 });
 document.addEventListener('dragend', () => { DRAG = null; $$('.drop').forEach(x => x.classList.remove('drop')); });
 document.addEventListener('dragover', e => {
@@ -1208,29 +1070,27 @@ document.addEventListener('drop', e => {
 function renderConn() {
   const el = $('#conn'); if (!el) return;
   const prevScroll = $('#cv') ? { x: $('#cv').scrollLeft, y: $('#cv').scrollTop } : P.ui.cvScroll;
-  const sc = curScript(); const nm = numMap();
+  const sc = curScript(); const om = ordMap();
   const nodes = mine(P.nodes).filter(n => beatOf(n.id));
   const its = interps();
   const maxX = Math.max(1400, ...nodes.map(n => n.x + 600), ...its.map(i => i.x + 700));
   const maxY = Math.max(900, ...nodes.map(n => n.y + 400), ...its.map(i => i.y + 500));
   const mnode = n => {
-    const b = beatOf(n.id); const k = classIn(b, nm);
-    const t = isBS(b) ? '' : (b.purpose || '').trim();
-    return `<div class="node mnode ${k}" data-bid="${b.id}" data-node="m" style="left:${n.x}px;top:${n.y}px">
-      <div class="nh" data-drag="m:${b.id}"><span class="bchip ${k}${isBS(b) || isComplete(b) ? '' : ' hollow'}" data-cb="${b.id}">${labelIn(b, nm)}</span><span class="spacer"></span>${locked() ? '' : `<button type="button" class="x" data-cact="nodeRemove" data-bid="${b.id}" aria-label="캔버스에서 빼기" title="캔버스에서 빼기">✕</button>`}</div>
-      <div class="nb">${t ? `<span class="pp">${esc(t)}</span>` : ''}<span class="q">${esc(beatTextOf(b))}</span></div>
+    const b = beatOf(n.id); const t = (b.purpose || '').trim();
+    // no header: the whole beat node is the drag handle, with remove at its corner
+    return `<div class="node mnode" data-bid="${b.id}" data-node="m" data-drag="m:${b.id}" style="left:${n.x}px;top:${n.y}px">
+      ${locked() ? '' : `<button type="button" class="x mx" data-cact="nodeRemove" data-bid="${b.id}" aria-label="캔버스에서 빼기" title="캔버스에서 빼기">✕</button>`}
+      <div class="nb">${t ? `<span class="pp">${esc(t)}</span>` : ''}<span class="q">${esc(b.quote)}</span></div>
       ${locked() ? '' : `<span class="port" data-port="${b.id}" title="해석 노드로 끌어 연결" aria-hidden="true"></span>`}</div>`;
   };
   const inode = it => `<div class="node inode${P.ui.selInterp === it.id ? ' sel' : ''}" data-iid="${it.id}" data-node="i" style="left:${it.x}px;top:${it.y}px">
       <span class="inport" aria-hidden="true"></span>
-      <div class="nh" data-drag="i:${it.id}"><b>해석</b><span class="spacer"></span>${locked() ? '' : `<button type="button" class="x" data-cact="interpDel" data-iid="${it.id}" aria-label="해석 삭제" title="해석 삭제">✕</button>`}</div>
+      <div class="nh" data-drag="i:${it.id}"><span>해석</span><span class="spacer"></span>${locked() ? '' : `<button type="button" class="x" data-cact="interpDel" data-iid="${it.id}" aria-label="해석 삭제" title="해석 삭제">✕</button>`}</div>
       <div class="nb"><input type="text" class="iname" data-iname="${it.id}" value="${esc(it.name || '')}" placeholder="해석명" aria-label="해석명" ${locked() ? 'disabled' : ''}>
       <textarea data-ibody="${it.id}" rows="4" placeholder="해석 작성 — 이 비트들을 이어 보면 …" aria-label="해석 작성" ${locked() ? 'disabled' : ''}>${esc(it.body || '')}</textarea>
       ${(it.attachedCards || []).length ? `<div class="chips">${it.attachedCards.map(c => `<button type="button" class="chip" data-chip="${esc(c.cardId)}" data-req="${esc(c.requestId || '')}">참고: ${esc(c.title)}</button>`).join('')}</div>` : ''}</div></div>`;
   el.innerHTML = `<div class="pane-h"><h2>Connections</h2><span class="spacer"></span>${locked() ? '' : '<button type="button" class="sm" data-cact="interpAdd">+ 해석</button>'}</div>
-    <div class="cv" id="cv"><div class="cv-in" id="cvIn" style="width:${maxX}px;height:${maxY}px">
-      ${!nodes.length && !its.length ? '<p class="cv-empty">왼쪽 Beats에서 비트를 여기로 끌어다 놓고, [+ 해석]으로 해석 노드를 만든 뒤 비트 오른쪽 점을 해석 노드로 끌어 연결하세요.</p>' : ''}
-      <svg id="cvSvg" width="${maxX}" height="${maxY}"></svg>${nodes.map(mnode).join('')}${its.map(inode).join('')}</div></div>`;
+    <div class="cv" id="cv"><div class="cv-in" id="cvIn" style="width:${maxX}px;height:${maxY}px"><svg id="cvSvg" width="${maxX}" height="${maxY}"></svg>${nodes.map(mnode).join('')}${its.map(inode).join('')}</div></div>`;
   const cv = $('#cv');
   if (prevScroll) { cv.scrollLeft = prevScroll.x || 0; cv.scrollTop = prevScroll.y || 0; }
   cv.addEventListener('scroll', () => { P.ui.cvScroll = { x: cv.scrollLeft, y: cv.scrollTop }; clearTimeout(cvScrollTimer); cvScrollTimer = setTimeout(saveUiSoon, 800); }, { passive: true });
@@ -1260,7 +1120,7 @@ function drawLinks(tmp) {
 function placeNode(bid, x, y) {
   if (!beatOf(bid)) return;
   const ex = P.nodes.get(bid);
-  if (ex && ex.mode === curKind()) { openBeat(bid, 'drop'); return; }
+  if (ex && ex.mode === curKind()) { focusBeat(bid, 'drop'); return; }
   const n = { id: bid, mode: curKind(), x: Math.round(x), y: Math.round(y) };
   P.nodes.set(bid, n); write(ref('nodes', bid), strip(n));
   log('node_place', { beatId: bid, x: n.x, y: n.y });
@@ -1299,7 +1159,6 @@ function selectInterp(id, from) {
   $$('#cvIn .inode').forEach(n => n.classList.toggle('sel', n.dataset.iid === id));
   renderAgent();
 }
-/* canvas pointer interactions: pan, node drag, link drag */
 let CV = null;
 document.addEventListener('mousedown', e => {
   if (MODE !== 'participant' || P.ui.screen !== 'connect' || e.button !== 0) return;
@@ -1347,8 +1206,7 @@ document.addEventListener('mouseup', e => {
     const over = document.elementFromPoint(e.clientX, e.clientY); const tgt = over && over.closest('.inode');
     if (tgt) {
       const iid = tgt.dataset.iid;
-      if (mine(P.links).some(l => l.beatId === c.bid && l.interpId === iid)) toast('이미 연결되어 있습니다', lastMouse);
-      else {
+      if (!mine(P.links).some(l => l.beatId === c.bid && l.interpId === iid)) {
         const l = { id: rid(), mode: curKind(), beatId: c.bid, interpId: iid, createdAt: now() };
         P.links.set(l.id, l); write(ref('links', l.id), strip(l));
         log('link_create', { linkId: l.id, beatId: c.bid, interpId: iid }); touchActive();
@@ -1361,11 +1219,12 @@ document.addEventListener('mouseup', e => {
 document.addEventListener('click', e => {
   if (MODE !== 'participant' || P.ui.screen !== 'connect') return;
   const hit = e.target.closest('[data-link]'); if (hit && hit.tagName !== 'A') { P.selLink = hit.dataset.link; drawLinks(); return; }
-  const chip = e.target.closest('[data-chip]'); if (chip) { log('ref_chip_open', { cardId: chip.dataset.chip, requestId: chip.dataset.req }); P.agentFilter = 'all'; renderAgent(); const card = $(`#thread .rcard[data-req="${chip.dataset.req}"][data-card="${chip.dataset.chip}"]`); if (card) { card.scrollIntoView({ block: 'center' }); card.classList.add('flash'); setTimeout(() => card.classList.remove('flash'), 1500); } return; }
+  const chip = e.target.closest('[data-chip]');
+  if (chip) { log('ref_chip_open', { cardId: chip.dataset.chip, requestId: chip.dataset.req }); if (!P.ui.agentOpen) { P.ui.agentOpen = true; log('agent_open', { from: 'chip' }); saveUiSoon(); markShown(); } renderAgent(); const card = $(`#thread .rcard[data-req="${chip.dataset.req}"][data-card="${chip.dataset.chip}"]`); if (card) { card.scrollIntoView({ block: 'center' }); card.classList.add('flash'); setTimeout(() => card.classList.remove('flash'), 1500); } return; }
   const t = e.target.closest('[data-cact]'); if (!t || locked()) return;
   const a = t.dataset.cact;
   if (a === 'interpAdd') { addInterp(); return; }
-  if (a === 'interpDel') { if (!armConfirm(t, '정말 삭제')) return; deleteInterp(t.dataset.iid); renderConn(); renderAgent(); return; }
+  if (a === 'interpDel') { if (!armConfirm(t, '삭제')) return; deleteInterp(t.dataset.iid); renderConn(); renderAgent(); return; }
   if (a === 'nodeRemove') {
     const bid = t.dataset.bid; const ls = mine(P.links).filter(l => l.beatId === bid);
     ls.forEach(l => { P.links.delete(l.id); write(ref('links', l.id), DEL); });
@@ -1387,53 +1246,46 @@ document.addEventListener('focusin', e => {
 });
 document.addEventListener('keydown', e => {
   if (MODE !== 'participant') return;
-  if (e.key === 'Escape') {
-    if (!$('#fmenu').hidden) { clearSel(); return; }
-    if (P.reselect) { cancelReselect('escape'); return; }
-    if (P.selLink) { P.selLink = null; drawLinks(); }
-    return;
-  }
+  if (e.key === 'Escape') { if (!$('#fmenu').hidden) { clearSel(); return; } if (P.selLink) { P.selLink = null; drawLinks(); } return; }
   if ((e.key === 'Delete' || e.key === 'Backspace') && P.selLink && !typing() && !locked()) { e.preventDefault(); deleteLink(P.selLink); }
 });
 
-/* ---------- Dramaturgy Agent ---------- */
+/* ---------- Dramaturgy Agent: a chat panel that opens over the canvas ---------- */
+function renderFab() { const f = $('#agentFab'); if (f) f.innerHTML = `Dramaturgy Agent${P.unseen ? '<i class="dot" aria-label="새 응답"></i>' : ''}`; }
 function renderAgent() {
-  const el = $('#agent'); if (!el) return;
+  const slot = $('#agentSlot'); if (!slot) return;
+  if (!P.ui.agentOpen) { slot.innerHTML = `<button type="button" class="fab" id="agentFab" data-act="agentToggle" aria-expanded="false"></button>`; renderFab(); return; }
   const th = $('#thread'); const thTop = th ? th.scrollTop : null; const atBottom = !th || th.scrollHeight - th.scrollTop - th.clientHeight < 40;
   const its = interps();
   const it = P.ui.selInterp && P.interps.get(P.ui.selInterp);
   const ok = canRequest(it);
-  const why = !its.length ? '[+ 해석]으로 해석 노드를 먼저 만들어 주세요.' : !it ? '캔버스에서 해석 노드를 골라 주세요.' : ok ? '' : '비트를 두 개 이상 연결하고 해석을 적어 주세요.';
-  el.innerHTML = `<div class="pane-h"><h2>Dramaturgy Agent</h2></div><p class="disclose">${esc(DISCLOSE)}</p>
-    <div class="ag-tools">${its.length ? `<select id="agTarget" aria-label="참조할 해석"><option value="">해석 고르기</option>${its.map(x => `<option value="${x.id}" ${it && it.id === x.id ? 'selected' : ''}>${esc(interpLabel(x))} · 연결 ${linksOf(x.id).length}</option>`).join('')}</select>` : '<span class="hint">아직 해석이 없습니다.</span>'}
-      <span title="${esc(why)}" style="display:block"><button type="button" class="pri" data-gact="ref" style="width:100%" ${ok && !locked() ? '' : 'disabled'} aria-describedby="agHint">이 해석으로 레퍼런스 찾기</button></span>
-      ${why ? `<span class="hint" id="agHint">${esc(why)}</span>` : ''}</div>
-    <div class="thread" id="thread" aria-live="polite">${threadHtml()}</div>`;
+  slot.innerHTML = `<section class="agent" id="agent" aria-label="Dramaturgy Agent"><div class="pane-h"><h2>Dramaturgy Agent</h2><span class="spacer"></span><button type="button" class="tog" data-act="agentToggle" aria-expanded="true" aria-label="접기" title="접기">${CHEV}</button></div>
+    <div class="ag-tools">${its.length ? `<select id="agTarget" aria-label="참조할 해석"><option value="">해석 고르기</option>${its.map(x => `<option value="${x.id}" ${it && it.id === x.id ? 'selected' : ''}>${esc(interpLabel(x))}</option>`).join('')}</select>` : ''}
+      <button type="button" class="pri" data-gact="ref" ${ok && !locked() ? '' : 'disabled'}>이 해석으로 레퍼런스 찾기</button></div>
+    <div class="thread" id="thread" aria-live="polite">${threadHtml()}</div></section>`;
   const nt = $('#thread'); nt.scrollTop = thTop == null || atBottom ? nt.scrollHeight : thTop;
 }
 function latestDecision(requestId, cardId) { let d = null; for (const x of P.decisions) if (x.requestId === requestId && x.cardId === cardId) d = x; return d; }
 function threadHtml() {
-  let reqs = [...P.requests.values()].filter(q => q.mode === curKind()).sort((a, b) => a.createdAt - b.createdAt);
-  if (P.agentFilter === 'sel') reqs = reqs.filter(q => q.interpId === P.ui.selInterp);
-  if (!reqs.length) return '<p class="empty" style="padding:0">아직 요청이 없습니다.</p>';
+  const reqs = [...P.requests.values()].filter(q => q.mode === curKind()).sort((a, b) => a.createdAt - b.createdAt);
   const resps = [...P.responses.values()];
   return reqs.map(q => {
     const live = P.interps.get(q.interpId);
     const nm = (q.snapshot && q.snapshot.name || '').trim() || (live ? interpLabel(live) : '해석');
     const rs = resps.filter(r => r.requestId === q.id).sort((a, b) => a.sentAt - b.sentAt);
-    const body = rs.length ? `<p class="req-intro">${esc(AGENT_INTRO)}</p>` + rs.map(r => (r.cards || []).map(c => cardHtml(q, c)).join('')).join('') : '<div class="waiting">자료를 찾는 중…</div>';
-    return `<div class="req"><div class="req-h"><b>‘${esc(nm)}’ 참조됨</b><span>${new Date(q.createdAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false })}</span></div>${body}</div>`;
+    const body = rs.length ? `<p class="req-intro">${esc(AGENT_INTRO)}</p>` + rs.map(r => (r.cards || []).map(c => cardHtml(q, c)).join('')).join('') : '<div class="waiting" aria-label="자료를 찾는 중"><i></i><i></i><i></i></div>';
+    return `<div class="req"><div class="req-h">‘${esc(nm)}’ 참조됨</div>${body}</div>`;
   }).join('');
 }
 function cardHtml(q, c) {
   const isRef = c.type === 'reference';
   const d = isRef ? latestDecision(q.id, c.cardId) : null;
-  const pol = cfg.settings && cfg.settings.showPolarity && c.polarity ? `<span class="pill">${c.polarity === 'contrast' ? '대조' : '유사'}</span>` : '';
-  return `<div class="rcard" data-req="${q.id}" data-card="${esc(c.cardId)}"><div class="meta">${c.sourceType ? `<span>${esc(srcLabel(c.sourceType))}</span>` : ''}${pol}</div>
+  const pol = cfg.settings && cfg.settings.showPolarity && c.polarity ? ` · ${c.polarity === 'contrast' ? '대조' : '유사'}` : '';
+  return `<div class="rcard" data-req="${q.id}" data-card="${esc(c.cardId)}">${c.sourceType ? `<div class="meta">${esc(srcLabel(c.sourceType))}${pol}</div>` : ''}
     <h4>${esc(c.title)}</h4>${c.summary ? `<p>${esc(c.summary)}</p>` : ''}${c.quote ? `<blockquote>${esc(c.quote)}</blockquote>` : ''}
     ${c.sourceUrl ? `<a href="${esc(c.sourceUrl)}" target="_blank" rel="noopener" data-src="1">출처 열기 ↗</a>` : ''}
     ${isRef ? `<div class="decide" role="group" aria-label="이 레퍼런스를"><button type="button" data-gact="dec" data-dec="accept" aria-pressed="${!!(d && d.decision === 'accept')}" ${locked() ? 'disabled' : ''}>채택</button><button type="button" data-gact="dec" data-dec="hold" aria-pressed="${!!(d && d.decision === 'hold')}" ${locked() ? 'disabled' : ''}>보류</button><button type="button" data-gact="dec" data-dec="reject" aria-pressed="${!!(d && d.decision === 'reject')}" ${locked() ? 'disabled' : ''}>배제</button></div>
-      ${d ? `<input type="text" id="reason-${d.id}" data-reason="${d.id}" value="${esc(d.reason || '')}" placeholder="이유 한 줄 (선택)" aria-label="결정 이유" ${locked() ? 'disabled' : ''}>` : ''}` : ''}</div>`;
+      ${d ? `<input type="text" id="reason-${d.id}" data-reason="${d.id}" value="${esc(d.reason || '')}" placeholder="이유 한 줄" aria-label="결정 이유" ${locked() ? 'disabled' : ''}>` : ''}` : ''}</div>`;
 }
 const reasonTimers = new Map();
 document.addEventListener('change', e => {
@@ -1446,22 +1298,21 @@ document.addEventListener('click', e => {
   const ag = $('#agent'); if (!ag || !ag.contains(e.target)) return;
   const link = e.target.closest('a[data-src]');
   if (link) { const card = link.closest('.rcard'); log('ref_link_open', { requestId: card.dataset.req, cardId: card.dataset.card, url: link.href }); return; }
-  const f = e.target.closest('[data-gfilter]'); if (f) { P.agentFilter = f.dataset.gfilter; renderAgent(); return; }
   const t = e.target.closest('[data-gact]'); if (!t || locked()) return;
   if (t.dataset.gact === 'ref') { const it = P.interps.get(P.ui.selInterp); if (!canRequest(it)) return; flushAllEdits(); sendRequest(it); return; }
   if (t.dataset.gact === 'dec') decide(t.closest('.rcard'), t.dataset.dec);
 });
 function interpSnapshot(it) {
-  const sc = curScript(); const nm = numMap();
+  const sc = curScript(); const om = ordMap();
   return { name: it.name || '', body: it.body || '', label: interpLabel(it),
-    beats: sortBeatsIn(sc, linksOf(it.id).map(l => beatOf(l.beatId))).map(b => beatSnapIn(sc, b, nm)) };
+    beats: sortBeatsIn(sc, linksOf(it.id).map(l => beatOf(l.beatId))).map(b => beatSnapIn(sc, b, om)) };
 }
 function sendRequest(it) {
   const id = rid();
   const req = { mode: curKind(), interpId: it.id, snapshot: interpSnapshot(it), createdAt: now(), status: 'pending' };
   P.requests.set(id, { id, ...req }); write(ref('requests', id), req);
   log('ref_request', { requestId: id, interpId: it.id, snapshot: req.snapshot });
-  flush(); P.agentFilter = 'all'; renderAgent();
+  flush(); renderAgent();
 }
 function decide(card, dec) {
   const q = P.requests.get(card.dataset.req); const cardId = card.dataset.card; if (!q) return;
@@ -1491,18 +1342,19 @@ const Z = {
   sel: null, selUnsubs: [], d: null, pool: new Map(), tab: 'live', selReq: null, picked: new Set(),
   f: { branch: '', polarity: '', src: '', q: '' }, sound: false, tl: null, tlFilter: 'all', fresh: new Map(), markerNote: ''
 };
-const ZCOLS = ['beats', 'nodes', 'interps', 'links', 'requests', 'responses', 'decisions'];
+const ZCOLS = ['beats', 'nodes', 'interps', 'links', 'notes', 'requests', 'responses', 'decisions'];
 function runKey(r) { return r.uid + '/' + r.code; }
 function runBase(r) { return db.doc(`sessions/${r.uid}/runs/${r.code}`); }
 function startWizard() {
   MODE = 'wizard'; flush();
   root.innerHTML = `<div class="wz"><header class="wz-h"><h1>Act &amp; Connect <span>· 위저드 콘솔</span></h1><span class="spacer"></span>
-    <button type="button" id="zSound" aria-pressed="false">알림음 꺼짐</button><button type="button" id="zPreview">참여자 화면 미리보기</button></header>
+    <button type="button" id="zSound" aria-pressed="false">알림음 꺼짐</button><button type="button" id="zPreview">참여자 화면 미리보기</button>${window.ActConnectDemo ? '<button type="button" id="zDemoReset" class="danger">데모 초기화</button>' : ''}</header>
     <section class="panel" aria-label="세션 목록"><div class="panel-h">세션</div><div class="panel-b" id="zList"></div></section>
     <section class="panel" aria-label="선택한 세션"><div id="zMain" style="display:flex;flex-direction:column;min-height:0;height:100%"></div></section>
     <section class="panel" aria-label="요청과 응답 풀"><div id="zRight" style="display:flex;flex-direction:column;min-height:0;height:100%"></div></section></div>`;
   $('#zSound').onclick = e => { Z.sound = !Z.sound; e.target.textContent = Z.sound ? '알림음 켜짐' : '알림음 꺼짐'; e.target.setAttribute('aria-pressed', Z.sound); if (Z.sound) beep(); };
   $('#zPreview').onclick = () => { stopWizard(); startParticipant(true); };
+  const dr = $('#zDemoReset'); if (dr) dr.onclick = () => { if (armConfirm(dr, '한 번 더 누르면 초기화')) window.ActConnectDemo.reset(); };
   Z.unsubs.push(db.collection('pool').onSnapshot(s => { Z.pool = new Map(s.docs.map(d => [d.id, { id: d.id, ...d.data() }])); renderRight(); }, () => {}));
   Z.unsubs.push(db.collection('sessions').onSnapshot(s => {
     const ids = new Set(s.docs.map(d => d.id));
@@ -1575,50 +1427,52 @@ function renderZMain() {
 function renderZHead() {
   const h = $('#zHead'); const r = selRun(); if (!h || !r) return;
   h.innerHTML = `<b class="mono" style="font-size:15px;color:var(--ink)">${esc(r.code)}</b>
-    <span class="seg" role="group" aria-label="단계">${['practice', 'task', 'done'].map(p => `<button type="button" data-phase="${p}" aria-pressed="${r.phase === p}">${PHASE_L[p]}</button>`).join('')}</span>
+    <span class="seg" role="group" aria-label="단계">${['task', 'done'].map(p => `<button type="button" data-phase="${p}" aria-pressed="${r.phase === p}">${PHASE_L[p]}</button>`).join('')}</span>
     <span class="mono">${r.taskStartAt ? `과제 경과 <b data-since="${r.taskStartAt}">${fmtDur(now() - r.taskStartAt)}</b>` : (r.phase === 'task' ? '참여자가 [과제 시작]을 누르기 전' : '')}</span>
     <span class="spacer" style="flex:1"></span>
+    <button type="button" data-zact="next" ${r.phase === 'done' ? '' : 'disabled title="단계를 완료로 바꾼 뒤 쓸 수 있습니다"'}>다음 참여자 받기</button>
     <button type="button" data-zact="json">JSON 내보내기</button><button type="button" data-zact="csv">이벤트 CSV</button>
     <button type="button" class="danger" data-zact="del" ${r.exportedAt ? '' : 'disabled title="내보내기를 먼저 하세요"'}>세션 데이터 삭제</button>`;
 }
-function zKind(r) { return r.taskStartAt ? 'task' : 'practice'; }
+function zKind(r) { return 'task'; }
 function zMine(r, c) { const k = zKind(r); return [...Z.d[c].values()].filter(x => x.mode === k); }
 function renderLive() {
   if (Z.tab !== 'live') return;
   const el = $('#zBody'); const r = selRun(); if (!el || !r || !Z.d) return;
-  const kind = zKind(r); const sc = scriptFor(kind);
+  const kind = zKind(r);
+  const note = Z.d.notes.get(kind); const sc = withBS(scriptFor(kind), note ? note.text : '');
   const u = r.ui || {};
   const fresh = id => (now() - (Z.fresh.get(id) || 0)) < 4000 ? ' fresh' : '';
-  const bAll = zMine(r, 'beats'); const nm = numMapIn(sc, bAll);
-  const bs = sortBeatsIn(sc, bAll);
+  const bAll = zMine(r, 'beats'); const om = ordMapIn(sc, bAll);
   const its = zMine(r, 'interps').sort((a, b) => a.createdAt - b.createdAt);
   const ls = zMine(r, 'links');
   const nodeSet = new Set(zMine(r, 'nodes').map(n => n.id));
-  const sb = bs.filter(b => !isBS(b));
   const bbox = b => {
-    const sn = beatSnapIn(sc, b, nm); const k = classIn(b, nm);
-    return `<div class="mbox ${k}${fresh(b.id)}"><div class="h"><span class="bchip ${k}">${esc(sn.label)}</span><span>${esc(sn.where)}</span>${isComplete(b) ? '<span class="phase done">완료</span>' : ''}${u.openBeatId === b.id ? '<span class="phase task">열림</span>' : ''}${nodeSet.has(b.id) ? '<span class="phase">캔버스</span>' : ''}</div>
-      ${isBS(b) ? '' : `<div class="p">${sn.purpose ? '목적 · ' + esc(sn.purpose) : '<span class="muted" style="font-size:13px">목적 없음</span>'}</div>`}
+    const sn = beatSnapIn(sc, b, om);
+    return `<div class="mbox${fresh(b.id)}"><div class="h"><b style="color:var(--ink)">${esc(sn.label)}</b><span>${esc(sn.where)}</span>${isComplete(b) ? '<span class="phase done">완료</span>' : ''}${nodeSet.has(b.id) ? '<span class="phase">캔버스</span>' : ''}${b.detached ? '<span class="phase">노트에서 글귀 사라짐</span>' : ''}</div>
+      <div class="p">${sn.purpose ? '목적 · ' + esc(sn.purpose) : '<span class="muted" style="font-size:13px">목적 없음</span>'}</div>
       <div class="muted" style="font-size:12px">${esc(sn.quote)}</div>
-      ${sn.verbs.length || sn.memos.length ? `<ul>${sn.verbs.map(v => `<li><b>${v.verb ? esc(v.verb) : '<span class="muted">(동사 비어 있음)</span>'}</b> — ${esc(v.sentences.join(' '))}</li>`).join('')}${sn.memos.map(m => `<li>메모: ${esc(m.text || '(빈 메모)')} <span class="muted">— ${esc(m.quote)}</span></li>`).join('')}</ul>` : ''}</div>`;
+      ${sn.verbs.length ? `<ul>${sn.verbs.map(v => `<li><b>${v.verb ? esc(v.verb) : '<span class="muted">(동사 비어 있음)</span>'}</b> — ${esc(v.sentences.join(' '))}</li>`).join('')}</ul>` : ''}</div>`;
   };
-  const journey = sc ? [`<span>Backstory ${bs.filter(isBS).length}</span>`].concat(sc.scenes.map(s => { const l = sb.filter(b => b.sceneId === s.id); return `<span>${esc(sceneShortIn(sc, s.id))}${targetAppears(sc, s) ? '' : '(등장X)'} 비트 ${l.length}${l.length ? ` · 완료 ${l.filter(isComplete).length}` : ''}</span>`; })).join('') : '';
+  const groups = [{ id: BACKSTORY, title: 'Backstory' }].concat(sc ? sc.scenes : []);
+  const journey = groups.map(g => { const l = bAll.filter(b => b.sceneId === g.id); return `<span${u.sceneId === g.id ? ' style="outline:1px solid var(--accent)"' : ''}>${esc(sceneShortIn(sc, g.id))} 비트 ${l.length}${l.length ? ` · 완료 ${l.filter(isComplete).length}` : ''}</span>`; }).join('');
   const ilabel = (it, i) => (it.name || '').trim() || `해석 ${i + 1}`;
-  const interpHtml = its.map((it, i) => { const lb = sortBeatsIn(sc, ls.filter(l => l.interpId === it.id).map(l => Z.d.beats.get(l.beatId)).filter(Boolean)); return `<div class="mbox${fresh(it.id)}"><div class="h"><b style="color:var(--ink)">${esc(ilabel(it, i))}</b><span>연결 ${lb.length}</span>${lb.map(b => `<span class="bchip ${classIn(b, nm)}">${esc(labelIn(b, nm))}</span>`).join('')}${u.selectedInterpId === it.id ? '<span class="phase task">선택됨</span>' : ''}${(it.attachedCards || []).map(c => `<span class="phase">참고: ${esc(c.title)}</span>`).join('')}</div><div class="p">${it.body ? esc(it.body) : '<span class="muted">해석 작성 없음</span>'}</div></div>`; }).join('');
-  el.innerHTML = `<dl class="kv"><div><dt>화면</dt><dd>${u.screen === 'connect' ? '연결·해석' : '수집·정리'}</dd></div><div><dt>장면</dt><dd>${esc(u.sceneId === BACKSTORY ? 'Backstory' : (sceneIn(sc, u.sceneId) || {}).title || '-')}</dd></div><div><dt>보는 줄</dt><dd class="mono">${u.viewport && u.viewport.from != null ? `${u.viewport.from}–${u.viewport.to}` : '-'}</dd></div><div><dt>단계 대본</dt><dd>${kind === 'task' ? '과제' : '연습'}</dd></div><div><dt>마지막 활동</dt><dd data-ago="${r.lastActiveAt || 0}">${ago(r.lastActiveAt)}</dd></div><div><dt>비트 · 노드 · 연결</dt><dd class="mono">${sb.length} · ${nodeSet.size} · ${ls.length}</dd></div></dl>
-    <div class="sec">Journey (장면별 비트)</div><div class="jsum">${journey}</div>
+  const interpHtml = its.map((it, i) => { const lb = sortBeatsIn(sc, ls.filter(l => l.interpId === it.id).map(l => Z.d.beats.get(l.beatId)).filter(Boolean)); return `<div class="mbox${fresh(it.id)}"><div class="h"><b style="color:var(--ink)">${esc(ilabel(it, i))}</b><span>연결 ${lb.length}: ${lb.map(b => esc(labelIn(sc, b, om))).join(', ')}</span>${u.selectedInterpId === it.id ? '<span class="phase task">선택됨</span>' : ''}${(it.attachedCards || []).map(c => `<span class="phase">참고: ${esc(c.title)}</span>`).join('')}</div><div class="p">${it.body ? esc(it.body) : '<span class="muted">해석 작성 없음</span>'}</div></div>`; }).join('');
+  const beatSecs = groups.map(g => { const l = sortBeatsIn(sc, bAll.filter(b => b.sceneId === g.id)); return l.length ? `<div class="sec" style="margin-top:8px">${esc(g.title)}</div>${l.map(bbox).join('')}` : ''; }).join('');
+  el.innerHTML = `<dl class="kv"><div><dt>화면</dt><dd>${u.screen === 'connect' ? '연결·해석' : '수집·정리'}${u.screen === 'connect' ? (u.agentOpen ? ' · Agent 열림' : ' · Agent 닫힘') : ''}</dd></div><div><dt>Journey</dt><dd>${esc(u.sceneId === BACKSTORY ? 'Backstory' : (sceneIn(sc, u.sceneId) || {}).title || '-')}</dd></div><div><dt>보는 줄</dt><dd class="mono">${u.viewport && u.viewport.from != null ? `${u.viewport.from}–${u.viewport.to}` : '-'}</dd></div><div><dt>단계 대본</dt><dd>${kind === 'task' ? '과제' : '연습'}</dd></div><div><dt>마지막 활동</dt><dd data-ago="${r.lastActiveAt || 0}">${ago(r.lastActiveAt)}</dd></div><div><dt>비트 · 노드 · 연결</dt><dd class="mono">${bAll.length} · ${nodeSet.size} · ${ls.length}</dd></div></dl>
+    <div class="sec">Journey (구간별 비트)</div><div class="jsum">${journey}</div>
     <div class="sec">해석 ${its.length}</div>${interpHtml || '<p class="muted">없음</p>'}
-    <div class="sec">비트 ${sb.length} · 완료 ${sb.filter(isComplete).length}${bs.length > sb.length ? ` · Backstory ${bs.length - sb.length}` : ''}</div>${bs.map(bbox).join('') || '<p class="muted">없음</p>'}
+    <div class="sec">Backstory 노트</div><div class="mbox"><div class="p" style="white-space:pre-wrap">${note && note.text ? esc(note.text) : '<span class="muted">비어 있음</span>'}</div></div>
+    <div class="sec">비트 ${bAll.length} · 완료 ${bAll.filter(isComplete).length}</div>${beatSecs || '<p class="muted">없음</p>'}
     <div class="sec">최근 이벤트 (최대 10초 지연)</div><div class="evlist">${Z.d.events.map(ev => `<div><span>${new Date(ev.t).toLocaleTimeString('ko-KR', { hour12: false })}</span><span>${esc(evLabel(ev))}</span></div>`).join('') || '<span class="muted">없음</span>'}</div>`;
 }
 const EV = {
-  session_join: '입장', task_start: '과제 시작', screen_switch: '화면 전환', scene_open: '장면 열기', backstory_open: 'Backstory 열기', viewport: '보는 줄',
-  beat_select_open: '범위 선택', beat_inner_select_open: '비트 안 선택', beat_overlap_rejected: '겹침으로 거부', beat_create: '비트 생성', beat_open: '비트 열기', beat_edit: '목적 수정',
-  beat_reselect_start: '범위 다시 선택 시작', beat_range_change: '비트 범위 변경', beat_select_cancel: '선택 취소', beat_delete: '비트 삭제',
-  verb_assign: '행동동사 문장 지정', verb_edit: '행동동사 수정', verb_remove: '행동동사 제거', beat_memo_create: '메모 생성', beat_memo_edit: '메모 수정', beat_memo_delete: '메모 삭제',
-  backstory_create: 'Backstory 생성', backstory_edit: 'Backstory 수정', backstory_delete: 'Backstory 삭제',
+  session_join: '입장', task_start: '과제 시작', screen_switch: '화면 전환', scene_open: 'Journey 이동', viewport: '보는 줄',
+  beat_select_open: '범위 선택', beat_inner_select_open: '비트 안 선택', beat_overlap_rejected: '겹치는 선택', beat_create: '비트 생성', beat_open: '비트 보기', beat_edit: '목적 수정', beat_delete: '비트 삭제',
+  verb_assign: '행동동사 문장 지정', verb_edit: '행동동사 수정', verb_remove: '행동동사 제거', backstory_edit: 'Backstory 노트 수정',
   node_place: '노드 놓기', node_move: '노드 이동', node_remove: '노드 빼기', link_create: '연결', link_delete: '연결 삭제',
   interp_create: '해석 생성', interp_edit: '해석 수정', interp_select: '해석 선택', interp_delete: '해석 삭제',
+  agent_open: 'Agent 열기', agent_close: 'Agent 접기',
   ref_request: '레퍼런스 요청', ref_response_shown: '응답 표시', ref_link_open: '출처 열기', ref_decision: '레퍼런스 결정', ref_chip_open: '참고 칩 열기'
 };
 const DEC_L = { accept: '채택', hold: '보류', reject: '배제' };
@@ -1626,9 +1480,9 @@ function evLabel(ev) {
   const d = ev.data || {}; let x = '';
   if (ev.type === 'screen_switch') x = `${d.from}→${d.to}`;
   else if (ev.type === 'viewport') x = `${d.from}–${d.to}`;
-  else if (ev.type === 'beat_create' || ev.type === 'beat_range_change') x = (d.quote || '').slice(0, 30);
-  else if (ev.type === 'backstory_create') x = (d.text || '').slice(0, 30);
-  else if (['beat_edit', 'verb_edit', 'beat_memo_edit', 'backstory_edit', 'interp_edit'].includes(ev.type)) x = `${d.field && d.field !== 'purpose' ? d.field + ' ' : ''}"${String(d.after ?? '').slice(0, 30)}"`;
+  else if (ev.type === 'beat_create') x = (d.quote || '').slice(0, 30);
+  else if (ev.type === 'backstory_edit') x = `${(d.after || '').length}자`;
+  else if (['beat_edit', 'verb_edit', 'interp_edit'].includes(ev.type)) x = `${d.field && d.field !== 'purpose' ? d.field + ' ' : ''}"${String(d.after ?? '').slice(0, 30)}"`;
   else if (ev.type === 'ref_request') x = (d.snapshot && (d.snapshot.name || d.snapshot.label)) || '';
   else if (ev.type === 'ref_decision') x = (DEC_L[d.decision] || d.decision) + (d.reason ? ` · ${d.reason}` : '');
   else if (ev.type === 'ref_response_shown' && d.waitMs) x = `대기 ${Math.round(d.waitMs / 1000)}초`;
@@ -1641,6 +1495,7 @@ document.addEventListener('click', async e => {
   const ph = e.target.closest('[data-phase]'); if (ph && r) { if (r.phase !== ph.dataset.phase) { r.phase = ph.dataset.phase; renderZHead(); renderList(); write(runBase(r), { phase: ph.dataset.phase, phaseChangedAt: now() }, 'update'); db.collection('wizardlog').doc(rid()).set({ runKey: runKey(r), uid: r.uid, code: r.code, t: now(), kind: 'phase', label: ph.dataset.phase, note: '' }).catch(() => {}); } return; }
   const mk = e.target.closest('[data-mark]'); if (mk && r) { const note = ($('#zMarkNote') || {}).value || ''; await db.collection('wizardlog').doc(rid()).set({ runKey: runKey(r), uid: r.uid, code: r.code, t: now(), kind: 'marker', label: mk.dataset.mark, note }).catch(() => {}); Z.markerNote = ''; const i = $('#zMarkNote'); if (i) i.value = ''; Z.tl = null; toast(`마커 기록: ${mk.dataset.mark}`); return; }
   const za = e.target.closest('[data-zact]'); if (!za || !r) return;
+  if (za.dataset.zact === 'next') { await db.doc('sessions/' + r.uid).update({ activeCode: null, updatedAt: now() }).catch(() => {}); toast('참여자 화면이 코드 입력으로 돌아갑니다'); return; }
   if (za.dataset.zact === 'json' || za.dataset.zact === 'csv') await exportRun(r, za.dataset.zact);
   if (za.dataset.zact === 'del') { if (!armConfirm(za, '한 번 더 누르면 삭제')) return; await deleteRun(r); }
   if (za.dataset.zact === 'tlReload') { Z.tl = null; renderTimeline(); }
@@ -1663,7 +1518,7 @@ async function exportRun(r, kind) {
   try {
     const all = await gatherRun(r);
     let filename, data;
-    if (kind === 'json') { filename = `${r.code}_session.json`; data = JSON.stringify({ exportedAt: new Date().toISOString(), code: r.code, specVersion: 'phase1-v2.1', ...all }, null, 2); }
+    if (kind === 'json') { filename = `${r.code}_session.json`; data = JSON.stringify({ exportedAt: new Date().toISOString(), code: r.code, specVersion: 'phase1-v7-draft', ...all }, null, 2); }
     else {
       const t0 = all.run.taskStartAt || null;
       const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
@@ -1699,9 +1554,9 @@ async function renderTimeline() {
     <div class="tl">${items.map(i => `<div class="tl-item ${i.cat === 'ai' ? 'ai' : ''}${i.cat === 'mk' ? ' mk' : ''}${i.type === 'screen_switch' ? ' mode' : ''}"><span class="el">${t0 ? fmtDur(i.t - t0) : new Date(i.t).toLocaleTimeString('ko-KR', { hour12: false })}</span><span class="cat">${esc(i.catLabel)}</span><span><span class="lbl">${esc(i.label)}</span>${i.detail ? `<br><span class="d">${esc(i.detail)}</span>` : ''}</span></div>`).join('') || '<p class="muted">기록 없음</p>'}</div>`;
 }
 function buildTimeline(all) {
-  const catOfEv = t => t.startsWith('ref_') ? 'ai' : (t.startsWith('beat') || t.startsWith('verb') || t.startsWith('backstory')) ? 'beat' : (t.startsWith('node') || t.startsWith('link') || t.startsWith('interp')) ? 'connect' : 'view';
+  const catOfEv = t => (t.startsWith('ref_') || t.startsWith('agent_')) ? 'ai' : (t.startsWith('beat') || t.startsWith('verb') || t.startsWith('backstory')) ? 'beat' : (t.startsWith('node') || t.startsWith('link') || t.startsWith('interp')) ? 'connect' : 'view';
   const CL = { ai: '레퍼런스', beat: '비트', connect: '연결·해석', view: '화면', mk: '마커' };
-  const detail = ev => { const d = ev.data || {}; if (['interp_edit', 'beat_edit', 'verb_edit', 'beat_memo_edit', 'backstory_edit'].includes(ev.type)) return `전: ${d.before || '(없음)'}`; if (ev.type === 'ref_request' && d.snapshot) return (d.snapshot.beats || []).map(b => `${b.label} ${b.where}`).join(' / '); return ''; };
+  const detail = ev => { const d = ev.data || {}; if (['interp_edit', 'beat_edit', 'verb_edit'].includes(ev.type)) return `전: ${d.before || '(없음)'}`; if (ev.type === 'backstory_edit') return d.after || ''; if (ev.type === 'ref_request' && d.snapshot) return (d.snapshot.beats || []).map(b => `${b.label} ${b.where}`).join(' / '); return ''; };
   const items = all.events.map(ev => { const c = catOfEv(ev.type); return { t: ev.t, type: ev.type, cat: c, catLabel: CL[c], label: evLabel(ev), detail: detail(ev) }; });
   for (const r of all.responses) items.push({ t: r.sentAt, type: 'response', cat: 'ai', catLabel: '레퍼런스', label: '응답 전송', detail: (r.cards || []).map(c => c.title).join(' / ') });
   for (const w of all.wizardlog) items.push({ t: w.t, type: 'wizard', cat: 'mk', catLabel: w.kind === 'marker' ? '마커' : w.kind === 'choice' ? '위저드 선택' : '단계', label: w.kind === 'phase' ? `단계 → ${PHASE_L[w.label] || w.label}` : w.label, detail: w.note || '' });
@@ -1728,7 +1583,7 @@ function renderRight() {
   if (keep.focus && $('#' + keep.focus)) { const f = $('#' + keep.focus); f.focus(); if (f.setSelectionRange && f.value) f.setSelectionRange(f.value.length, f.value.length); }
 }
 function selectReq(q, silent) { Z.selReq = q.id; Z.picked.clear(); Z.f.branch = ''; if (!silent) renderRight(); }
-function reqText(q) { const s = q.snapshot || {}; return [s.name, s.body, (s.beats || []).map(b => [b.quote, b.purpose, (b.verbs || []).map(v => v.verb + ' ' + v.sentences.join(' ')).join(' '), (b.memos || []).map(m => m.text).join(' ')].join(' ')).join(' ')].filter(Boolean).join(' ').toLowerCase(); }
+function reqText(q) { const s = q.snapshot || {}; return [s.name, s.body, (s.beats || []).map(b => [b.quote, b.purpose, (b.verbs || []).map(v => v.verb + ' ' + v.sentences.join(' ')).join(' ')].join(' ')).join(' ')].filter(Boolean).join(' ').toLowerCase(); }
 function branchRank(q) {
   const txt = reqText(q); const by = new Map();
   for (const c of Z.pool.values()) { if (c.type !== 'reference' || !c.branch) continue; if (!by.has(c.branch)) by.set(c.branch, new Set()); (c.keywords || []).forEach(k => by.get(c.branch).add(String(k).toLowerCase())); }
@@ -1738,7 +1593,7 @@ function reqDetail(q) {
   const s = q.snapshot || {}; const ranks = branchRank(q);
   return `<div class="snap"><b>‘${esc(s.name || s.label || '해석')}’</b>
     <div class="p">${s.body ? esc(s.body) : '<span class="muted">(해석 작성 없음)</span>'}</div>
-    ${(s.beats || []).map(b => `<div class="sbeat"><b>${esc(b.label)}</b> <span class="muted">${esc(b.where)}</span>${b.purpose ? ` · 목적 <b>${esc(b.purpose)}</b>` : ''}<div class="muted">${esc(b.quote)}</div>${(b.verbs || []).map(v => `<div>· 동사 <b>${esc(v.verb || '(비어 있음)')}</b> <span class="muted">— ${esc(v.sentences.join(' '))}</span></div>`).join('')}${(b.memos || []).map(m => `<div>· 메모 ${esc(m.text || '(빈 메모)')} <span class="muted">— ${esc(m.quote)}</span></div>`).join('')}</div>`).join('')}
+    ${(s.beats || []).map(b => `<div class="sbeat"><b>${esc(b.label)}</b> <span class="muted">${esc(b.where)}</span>${b.purpose ? ` · 목적 <b>${esc(b.purpose)}</b>` : ''}<div class="muted">${esc(b.quote)}</div>${(b.verbs || []).map(v => `<div>· 동사 <b>${esc(v.verb || '(비어 있음)')}</b> <span class="muted">— ${esc(v.sentences.join(' '))}</span></div>`).join('')}</div>`).join('')}
     ${ranks.length ? `<div class="branches" aria-label="분기 후보">${ranks.map((x, i) => `<button type="button" data-branch="${esc(x.b)}" class="${i === 0 && x.n ? 'top' : ''}" aria-pressed="${Z.f.branch === x.b}">${esc(x.b)} ${x.n}</button>`).join('')}</div>` : ''}</div>`;
 }
 function poolHtml() {
@@ -1750,7 +1605,7 @@ function poolHtml() {
     <select id="pp" aria-label="유사/대조"><option value="">유사·대조</option><option value="similar" ${Z.f.polarity === 'similar' ? 'selected' : ''}>유사</option><option value="contrast" ${Z.f.polarity === 'contrast' ? 'selected' : ''}>대조</option></select>
     <select id="ps" aria-label="출처 유형"><option value="">모든 출처</option>${Object.entries(SRC_LABEL).map(([k, v]) => `<option value="${k}" ${Z.f.src === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
     <input type="text" id="pq" placeholder="제목·작품·요약·태그 검색" aria-label="검색" value="${esc(Z.f.q)}"></div>
-    ${list.map(c => `<label class="pcard${Z.picked.has(c.id) ? ' on' : ''}"><input type="checkbox" data-pick="${esc(c.id)}" ${Z.picked.has(c.id) ? 'checked' : ''}><span><span class="meta">${c.type === 'fallback' ? '<span>범위 밖 안내</span>' : ''}${c.branch ? `<span>분기 ${esc(c.branch)}</span>` : ''}${c.polarity ? `<span>${c.polarity === 'contrast' ? '대조' : '유사'}</span>` : ''}${c.sourceType ? `<span>${esc(srcLabel(c.sourceType))}</span>` : ''}</span><h4>${esc(c.title)}</h4><p>${esc(c.summary || '')}</p></span></label>`).join('') || '<p class="muted">조건에 맞는 카드가 없습니다.</p>'}`;
+    ${list.map(c => `<label class="pcard${Z.picked.has(c.id) ? ' on' : ''}"><input type="checkbox" data-pick="${esc(c.id)}" ${Z.picked.has(c.id) ? 'checked' : ''}><span><span class="meta">${c.type === 'fallback' ? '<span>준비 자료 없음 안내</span>' : ''}${c.branch ? `<span>분기 ${esc(c.branch)}</span>` : ''}${c.polarity ? `<span>${c.polarity === 'contrast' ? '대조' : '유사'}</span>` : ''}${c.sourceType ? `<span>${esc(srcLabel(c.sourceType))}</span>` : ''}</span><h4>${esc(c.title)}</h4><p>${esc(c.summary || '')}</p></span></label>`).join('') || '<p class="muted">조건에 맞는 카드가 없습니다.</p>'}`;
 }
 document.addEventListener('click', e => {
   if (MODE !== 'wizard') return;
@@ -1799,3 +1654,4 @@ setInterval(() => {
 boot();
 })();
 </script>
+

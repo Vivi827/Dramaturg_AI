@@ -1,17 +1,18 @@
 """Build demo/index.html: the published Artifact source + a browser-only stand-in for window.claude.
 The stand-in keeps data in localStorage and syncs open tabs, so a participant tab and a wizard tab
 can talk to each other on GitHub Pages without claude.ai."""
-import json, sys
+import json, os, sys
 REPO = sys.argv[1] if len(sys.argv) > 1 else "."
 app = open(f'{REPO}/src/act-connect.html').read()
-cfg = json.load(open(f'{REPO}/data/sample-config.json'))
+cfg_path = f'{REPO}/data/study-config.json'
+cfg = json.load(open(cfg_path if os.path.exists(cfg_path) else f'{REPO}/data/sample-config.json'))
 pool = json.load(open(f'{REPO}/data/sample-pool.json'))
-seed = {'config/script': cfg['script'], 'config/practice': cfg['practice'], 'config/settings': cfg['settings']}
+seed = {'config/script': cfg['script'], 'config/settings': cfg['settings']}
 for k, v in pool.items(): seed['pool/' + k] = v
 
 RUNTIME = r'''(function(){
 'use strict';
-var KEY = 'actconnect-demo-v2';
+var KEY = 'actconnect-demo-v3';
 var SEED = __SEED__;
 var WIZARD_PIN = '0827';
 var OWNER = false, me = null;
@@ -29,7 +30,7 @@ window.ActConnectChooseRole = function(wantWizard){
 };
 var store = new Map();
 function load(){ store.clear(); var raw = null; try { raw = localStorage.getItem(KEY); } catch (e) {}
-  var obj = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(SEED)); for (var k in obj) store.set(k, obj[k]); if (!raw) save(); }
+  var obj = raw ? JSON.parse(raw) : {}; for (var k in obj) if (k.indexOf('config/') !== 0 && k.indexOf('pool/') !== 0) store.set(k, obj[k]); for (var s in SEED) store.set(s, JSON.parse(JSON.stringify(SEED[s]))); save(); }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(store))); } catch (e) {} }
 load();
 var subs = new Set();
@@ -72,11 +73,6 @@ window.ActConnectDemo = { reset: function(){ try { localStorage.removeItem(KEY);
 })();'''.replace('__SEED__', json.dumps(seed, ensure_ascii=False))
 
 BAR = '''<style>
-#demoBar{height:30px;display:flex;align-items:center;gap:12px;padding:0 16px;font:12px/1 "IBM Plex Sans KR",system-ui,sans-serif;background:#1e2226;color:#e6e8ea}
-#demoBar b{font-weight:600}#demoBar a,#demoBar button{color:#9cc3e6;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline}
-#demoBar .sp{flex:1}#demoBar .muted{color:#a5adb5}
-body #root{height:calc(100% - 30px)}
-@media (max-width:640px){#demoBar .muted{display:none}}
 #roleGate{position:fixed;inset:0;background:#15181b;color:#e6e8ea;display:flex;align-items:center;justify-content:center;z-index:9999;font:14px/1.5 "IBM Plex Sans KR",system-ui,sans-serif;text-align:center}
 #roleGate h2{margin:0 0 8px;font-size:18px;font-weight:600}
 #roleGate p{margin:0 0 20px;color:#a5adb5}
@@ -86,8 +82,6 @@ body #root{height:calc(100% - 30px)}
 </style>
 <div id="roleGate"><div><h2>Act &amp; Connect 데모</h2><p>참여자이신가요, 연구자이신가요?</p>
 <div class="choices"><button type="button" onclick="ActConnectChooseRole(false)">참여자</button><button type="button" onclick="ActConnectChooseRole(true)">연구자</button></div></div></div>
-<div id="demoBar" role="note"><b>Act &amp; Connect 데모</b><span class="muted">claude.ai 없이 이 브라우저에서만 동작합니다.</span><span class="sp"></span>
-<button type="button" onclick="if(confirm('데모 데이터를 모두 지우고 처음 상태로 돌립니다.'))ActConnectDemo.reset()">초기화</button></div>
 '''
 
 html = ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
