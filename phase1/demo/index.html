@@ -27,13 +27,13 @@ window.ActConnectChooseRole = function(wantWizard){
   if (ok) finishRole(true); else { alert('PIN이 올바르지 않습니다. 참여자 화면으로 진행합니다.'); finishRole(false); }
 };
 var store = new Map();
-function load(){ store.clear(); var raw = null; try { raw = localStorage.getItem(KEY); } catch (e) {}
-  var obj = raw ? JSON.parse(raw) : {}; for (var k in obj) if (k.indexOf('config/') !== 0 && k.indexOf('pool/') !== 0) store.set(k, obj[k]); for (var s in SEED) store.set(s, JSON.parse(JSON.stringify(SEED[s]))); save(); }
+function load(fromOtherTab){ store.clear(); var raw = null; try { raw = localStorage.getItem(KEY); } catch (e) {}
+  var obj = raw ? JSON.parse(raw) : {}; for (var k in obj) if (k.indexOf('config/') !== 0 && k.indexOf('pool/') !== 0) store.set(k, obj[k]); for (var s in SEED) store.set(s, JSON.parse(JSON.stringify(SEED[s]))); if (!fromOtherTab) save(); }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(store))); } catch (e) {} }
 load();
 var subs = new Set();
 function notify(){ subs.forEach(function(f){ try { f(); } catch (e) { console.error(e); } }); }
-window.addEventListener('storage', function(e){ if (e.key === KEY) { load(); notify(); } });
+window.addEventListener('storage', function(e){ if (e.key === KEY) { load(true); notify(); } });
 function clone(v){ return v == null ? v : JSON.parse(JSON.stringify(v)); }
 function snapDoc(path){ var d = store.get(path); return { id: path.split('/').pop(), exists: !!d, data: function(){ return clone(d); }, metadata: {} }; }
 function commit(){ save(); notify(); }
@@ -492,7 +492,8 @@ async function boot() {
   isOwner = await user.isOwner().catch(() => false);
   const me = await user.me().catch(() => null);
   uid = me && me.id;
-  if (!uid) { centerMsg('Act & Connect', '초대받은 계정으로 로그인한 뒤 다시 열어 주세요'); return; }
+  // an account invited from outside the owner's organization may have no id: it still works, see startParticipant
+  if (!uid && isOwner) { centerMsg('Act & Connect', '계정 정보를 받지 못했습니다. 새로고침해 주세요'); return; }
   ['script', 'practice', 'settings', 'survey'].forEach(k => {
     db.doc('config/' + k).onSnapshot(s => {
       if (k === 'settings') cfg.settings = s.exists ? { showPolarity: false, ...s.data() } : { showPolarity: false };
@@ -643,8 +644,20 @@ const ref = (col, id) => P.runRef.collection(col).doc(id);
 let activeTimer = null;
 function touchActive() { clearTimeout(activeTimer); activeTimer = setTimeout(saveUiSoon, 50); }
 
+// Without an account id there is no sessions/{uid}: the run lives at gruns/{hash of code + password},
+// and this browser remembers it so a reload resumes it.
+const GUEST_KEY = 'actconnect-guest-run';
+function guestSaved() { try { const g = JSON.parse(localStorage.getItem(GUEST_KEY) || 'null'); return g && g.code && g.rid ? g : null; } catch (e) { return null; } }
+function guestRemember(code, rid) { try { localStorage.setItem(GUEST_KEY, JSON.stringify({ code, rid })); } catch (e) {} }
+function guestForget() { try { localStorage.removeItem(GUEST_KEY); } catch (e) {} }
+async function runIdFor(code, pw) { const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ac-run|' + code + '|' + normPw(pw)))); return 'r' + Array.from(h.slice(0, 16), b => b.toString(16).padStart(2, '0')).join(''); }
 async function startParticipant(preview = false) {
   MODE = 'participant'; P.preview = preview;
+  if (!uid) {
+    if (!cfgListeners.includes(onCfgParticipant)) cfgListeners.push(onCfgParticipant);
+    const g = guestSaved(); if (g) await openRun(g.code, false, g.rid); else renderEntry();
+    return;
+  }
   P.sessRef = db.doc('sessions/' + uid);
   let s;
   try { s = await P.sessRef.get(); } catch (e) { s = { exists: false }; }
@@ -681,7 +694,7 @@ function renderEntry(err = '') {
       P.pwFails = 0;
     }
     btn.disabled = true;
-    await openRun(code, true);
+    await openRun(code, true, uid ? null : await runIdFor(code, ($('#pwInput') || {}).value || ''));
   });
 }
 // the owner's preview and the browser demo skip the password
@@ -701,25 +714,31 @@ function stopParticipant() {
   flush(); clearTimeout(uiTimer); uiTimer = null;
   P.unsubs.forEach(u => { try { u(); } catch (e) {} }); P.unsubs = []; P.runRef = null; P.run = null;
   ['beats', 'nodes', 'interps', 'links', 'notes', 'requests', 'responses', 'survey'].forEach(k => P[k].clear());
-  P.decisions = []; P.seen.clear(); P.shown.clear(); P.sel = null; P.selLink = null; resetUi(); hideFmenu();
+  P.decisions = []; P.seen.clear(); P.shown.clear(); P.sel = null; P.selLink = null; P.guestRid = null; resetUi(); hideFmenu();
 }
 
 const COLS = ['beats', 'nodes', 'interps', 'links', 'notes', 'requests', 'responses', 'decisions', 'survey'];
-async function openRun(code, fromEntry = false) {
-  P.code = code;
-  P.runRef = P.sessRef.collection('runs').doc(code);
+async function openRun(code, fromEntry = false, rid = null) {
+  P.code = code; P.guestRid = rid;
+  P.runRef = rid ? db.doc('gruns/' + rid) : P.sessRef.collection('runs').doc(code);
   let r;
   try { r = await P.runRef.get(); } catch (e) { r = { exists: false }; }
   if (!r.exists) {
-    const data = { code, phase: 'task', ui: null, createdAt: now(), taskStartAt: null, lastActiveAt: now() };
-    try { await P.sessRef.set({ activeCode: code, updatedAt: now() }); await P.runRef.set(data); }
-    catch (e) { P.runRef = null; if (fromEntry) renderEntry('저장 권한이 없습니다. 연구자에게 알려 주세요'); else centerMsg('Act & Connect', '저장 권한이 없습니다. 연구자에게 알려 주세요'); return; }
-    P.run = data; log('session_join', { code, resumed: false });
+    if (rid && !fromEntry) { guestForget(); P.runRef = null; P.guestRid = null; renderEntry(); return; }
+    const data = { code, phase: 'task', ui: null, createdAt: now(), taskStartAt: null, lastActiveAt: now(), ...(rid ? { guest: true, released: false } : {}) };
+    try { if (!rid) await P.sessRef.set({ activeCode: code, updatedAt: now() }); await P.runRef.set(data); }
+    catch (e) { P.runRef = null; P.guestRid = null; if (fromEntry) renderEntry('저장 권한이 없습니다. 연구자에게 알려 주세요'); else centerMsg('Act & Connect', '저장 권한이 없습니다. 연구자에게 알려 주세요'); return; }
+    P.run = data; log('session_join', { code, resumed: false, guest: !!rid });
   } else {
     P.run = r.data();
-    if (fromEntry) write(P.sessRef, { activeCode: code, updatedAt: now() });
-    log('session_join', { code, resumed: true });
+    if (rid) {
+      // the researcher's [다음 참여자 받기] sets released; entering the code and password again reopens the run
+      if (P.run.released && !fromEntry) { guestForget(); P.runRef = null; P.run = null; P.guestRid = null; renderEntry(); return; }
+      if (P.run.released) { try { await P.runRef.update({ released: false }); } catch (e) {} P.run.released = false; }
+    } else if (fromEntry) write(P.sessRef, { activeCode: code, updatedAt: now() });
+    log('session_join', { code, resumed: true, guest: !!rid });
   }
+  if (rid) guestRemember(code, rid);
   const base = P.runRef;
   const snaps = await Promise.all(COLS.map(c => base.collection(c).get().catch(() => ({ docs: [] }))));
   COLS.forEach((c, i) => {
@@ -735,6 +754,7 @@ async function openRun(code, fromEntry = false) {
   P.unsubs.push(base.onSnapshot(snap => {
     if (!snap.exists) return;
     const d = snap.data();
+    if (P.guestRid && d.released) { guestForget(); const pv = P.preview; stopParticipant(); P.preview = pv; renderEntry(); return; }
     const prevPhase = P.run.phase, prevStart = P.run.taskStartAt;
     P.run.phase = d.phase; if (d.taskStartAt && !P.run.taskStartAt) P.run.taskStartAt = d.taskStartAt;
     if (prevPhase !== P.run.phase || prevStart !== P.run.taskStartAt) renderParticipant();
@@ -1523,7 +1543,7 @@ const Z = {
 };
 const ZCOLS = ['beats', 'nodes', 'interps', 'links', 'notes', 'requests', 'responses', 'decisions', 'survey'];
 function runKey(r) { return r.uid + '/' + r.code; }
-function runBase(r) { return db.doc(`sessions/${r.uid}/runs/${r.code}`); }
+function runBase(r) { return r.rid ? db.doc('gruns/' + r.rid) : db.doc(`sessions/${r.uid}/runs/${r.code}`); }
 function startWizard() {
   MODE = 'wizard'; flush();
   root.innerHTML = `<div class="wz"><header class="wz-h"><h1>Act &amp; Connect <span>· 위저드 콘솔</span></h1><span class="spacer"></span>
@@ -1539,6 +1559,7 @@ function startWizard() {
   Z.unsubs.push(db.collection('access').onSnapshot(s => { Z.access = new Map(s.docs.map(d => [d.id, d.data()])); if (Z.accessOpen) renderZMain(); }, () => {}));
   const dr = $('#zDemoReset'); if (dr) dr.onclick = () => { if (armConfirm(dr, '한 번 더 누르면 초기화')) window.ActConnectDemo.reset(); };
   Z.unsubs.push(db.collection('pool').onSnapshot(s => { Z.pool = new Map(s.docs.map(d => [d.id, { id: d.id, ...d.data() }])); renderRight(); }, () => {}));
+  Z.unsubs.push(db.collection('gruns').onSnapshot(s => onRuns('g', s, true), () => {}));
   Z.unsubs.push(db.collection('sessions').onSnapshot(s => {
     const ids = new Set(s.docs.map(d => d.id));
     for (const id of ids) if (!Z.uidUnsubs.has(id)) Z.uidUnsubs.set(id, db.collection(`sessions/${id}/runs`).onSnapshot(rs => onRuns(id, rs), () => {}));
@@ -1556,10 +1577,11 @@ function stopWizard() {
   Z.runs.clear(); Z.pending.clear(); Z.sel = null; Z.d = null; Z.selReq = null; Z.picked.clear(); Z.issued = null; Z.accessOpen = false;
   syncStopAll(); SY.open = false;
 }
-function onRuns(u, snap) {
+function onRuns(u, snap, guest = false) {
   const seen = new Set();
   snap.docs.forEach(d => {
-    const r = { uid: u, code: d.id, ...d.data() }; const k = runKey(r); seen.add(k); Z.runs.set(k, r);
+    const x = d.data();
+    const r = guest ? { ...x, uid: 'g-' + d.id, rid: d.id, code: x.code || d.id } : { uid: u, code: d.id, ...x }; const k = runKey(r); seen.add(k); Z.runs.set(k, r);
     if (syncOn() && r.uid !== uid) syncRun(r);
     if (!Z.runUnsubs.has(k)) Z.runUnsubs.set(k, runBase(r).collection('requests').where('status', '==', 'pending').onSnapshot(s => {
       const prev = Z.pending.get(k) || 0; Z.pending.set(k, s.size);
@@ -1567,7 +1589,7 @@ function onRuns(u, snap) {
       renderList();
     }, () => {}));
   });
-  for (const k of [...Z.runs.keys()]) if (k.startsWith(u + '/') && !seen.has(k)) { Z.runs.delete(k); syncDrop(k); const un = Z.runUnsubs.get(k); if (un) { un(); Z.runUnsubs.delete(k); } if (Z.sel === k) selectRun(null); }
+  for (const k of [...Z.runs.keys()]) if ((guest ? k.startsWith('g-') : k.startsWith(u + '/')) && !seen.has(k)) { Z.runs.delete(k); syncDrop(k); const un = Z.runUnsubs.get(k); if (un) { un(); Z.runUnsubs.delete(k); } if (Z.sel === k) selectRun(null); }
   renderList();
   if (Z.sel && Z.runs.has(Z.sel)) { renderZHead(); renderLive(); }
 }
@@ -1828,7 +1850,7 @@ document.addEventListener('click', async e => {
   const ph = e.target.closest('[data-phase]'); if (ph && r) { if (r.phase !== ph.dataset.phase) { r.phase = ph.dataset.phase; renderZHead(); renderList(); write(runBase(r), { phase: ph.dataset.phase, phaseChangedAt: now() }, 'update'); db.collection('wizardlog').doc(rid()).set({ runKey: runKey(r), uid: r.uid, code: r.code, t: now(), kind: 'phase', label: ph.dataset.phase, note: '' }).catch(() => {}); } return; }
   const mk = e.target.closest('[data-mark]'); if (mk && r) { const note = ($('#zMarkNote') || {}).value || ''; await db.collection('wizardlog').doc(rid()).set({ runKey: runKey(r), uid: r.uid, code: r.code, t: now(), kind: 'marker', label: mk.dataset.mark, note }).catch(() => {}); Z.markerNote = ''; const i = $('#zMarkNote'); if (i) i.value = ''; Z.tl = null; toast(`마커 기록: ${mk.dataset.mark}`); return; }
   const za = e.target.closest('[data-zact]'); if (!za || !r) return;
-  if (za.dataset.zact === 'next') { await db.doc('sessions/' + r.uid).update({ activeCode: null, updatedAt: now() }).catch(() => {}); toast('참여자 화면이 코드 입력으로 돌아갑니다'); return; }
+  if (za.dataset.zact === 'next') { await (r.rid ? runBase(r).update({ released: true, releasedAt: now() }) : db.doc('sessions/' + r.uid).update({ activeCode: null, updatedAt: now() })).catch(() => {}); toast('참여자 화면이 코드 입력으로 돌아갑니다'); return; }
   if (za.dataset.zact === 'json' || za.dataset.zact === 'csv') await exportRun(r, za.dataset.zact);
   if (za.dataset.zact === 'del') { if (!armConfirm(za, '한 번 더 누르면 삭제')) return; await deleteRun(r); }
   if (za.dataset.zact === 'tlReload') { Z.tl = null; renderTimeline(); }
@@ -1868,7 +1890,7 @@ async function deleteRun(r) {
     for (const c of ZCOLS.concat(['events'])) { const s = await base.collection(c).get(); for (const d of s.docs) await base.collection(c).doc(d.id).delete(); }
     const wl = await db.collection('wizardlog').where('runKey', '==', runKey(r)).get(); for (const d of wl.docs) await db.collection('wizardlog').doc(d.id).delete();
     await base.delete();
-    const sd = await db.doc('sessions/' + r.uid).get(); if (sd.exists && sd.data().activeCode === r.code) await db.doc('sessions/' + r.uid).update({ activeCode: null, updatedAt: now() });
+    if (!r.rid) { const sd = await db.doc('sessions/' + r.uid).get(); if (sd.exists && sd.data().activeCode === r.code) await db.doc('sessions/' + r.uid).update({ activeCode: null, updatedAt: now() }); }
     toast(`${r.code} 데이터를 삭제했습니다`); selectRun(null);
   } catch (e) { toast('삭제 중 오류가 났습니다' + (e && e.code ? ` (${e.code})` : '')); }
 }
