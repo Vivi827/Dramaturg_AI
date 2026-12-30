@@ -67,7 +67,9 @@
 ## 데이터 구조 (Artifact db)
 
 ```
-config/script | practice | settings         모두 읽기, 소유자만 쓰기
+config/script | practice | settings | survey  모두 읽기, 소유자만 쓰기 (survey: 사후 설문 문항·척도)
+access/{code}                               참여 가능 이상 읽기, 소유자만 쓰기  {salt, iter, hash, issuedAt}  비밀번호 PBKDF2 해시(원문 저장 안 함)
+sync/settings · sync/r-{uid}-{code}         소유자만  구글 시트 링크·켜짐 여부, 참여자별 탭·마지막으로 보낸 이벤트 묶음
 pool/{cardId}                               소유자만  {type: reference|fallback, title, play, character, sourceType, branch, polarity, summary, quote, sourceUrl, keywords[], tags[]}
 wizardlog/{id}                              소유자만  {runKey, t, kind: marker|choice|phase, label, note}
 sessions/{uid}                              {activeCode}
@@ -80,6 +82,7 @@ sessions/{uid}/runs/{code}                  {phase, taskStartAt, ui{screen, scen
   .../responses/{id}    {requestId, interpId, cards[], sentAt, waitMs}
   .../decisions/{id}    {requestId, cardId, interpId, decision: accept|hold|reject, reason, t}
   .../events/{id}       {seq, events[{t, type, target, data}]}   10초 또는 25개 단위 묶음
+  .../survey/post       {mode, version, answers{Q1: 1~7}, startedAt, submittedAt}
 ```
 
 참여자(연구용 계정)는 `config`와 자기 `sessions/{uid}` 아래만 읽고 씁니다. 응답 풀과 위저드 기록은 볼 수 없습니다. 한 계정을 여러 참여자가 쓰므로 기록은 참여자 코드(`runs/{code}`)별로 나뉩니다. `mode`는 `practice` | `task`입니다.

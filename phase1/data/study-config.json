@@ -507,5 +507,146 @@
   },
   "settings": {
     "showPolarity": false
+  },
+  "survey": {
+    "id": "post",
+    "title": "사후 설문",
+    "version": "1.0 (26.10.02)",
+    "source": "Phase3_사후 설문지.docx (연구진). 섹션명·구성 개념은 참여자 화면에 표시하지 않음.",
+    "intro": [
+      "아래 각 문항에 대해 동의하시는 정도를 1~7점으로 표시해 주세요.",
+      "(1 = 전혀 그렇지 않다, 4 = 보통이다, 7 = 매우 그렇다)"
+    ],
+    "scale": {
+      "min": 1,
+      "max": 7,
+      "labels": {
+        "1": "전혀 그렇지 않다",
+        "4": "보통이다",
+        "7": "매우 그렇다"
+      }
+    },
+    "items": [
+      {
+        "id": "Q1",
+        "section": "Overall Usability & Utility",
+        "construct": "",
+        "text": "시스템의 기능과 사용 방법을 이해하기 쉬웠다."
+      },
+      {
+        "id": "Q2",
+        "section": "Overall Usability & Utility",
+        "construct": "",
+        "text": "시스템의 각 기능은 캐릭터를 해석하는 과정에서 자연스럽게 연결되었다.."
+      },
+      {
+        "id": "Q3",
+        "section": "Overall Usability & Utility",
+        "construct": "",
+        "text": "실제로 캐릭터를 분석할 때 이 시스템을 다시 사용해보고 싶다."
+      },
+      {
+        "id": "Q4",
+        "section": "Information Connection Support",
+        "construct": "",
+        "text": "시스템은 대본의 여러 부분에 흩어진 캐릭터 정보를 한눈에 파악하는 데 도움이 되었다."
+      },
+      {
+        "id": "Q5",
+        "section": "Information Connection Support",
+        "construct": "",
+        "text": "서로 떨어져 있는 캐릭터 정보를 연결하는 과정은 캐릭터의 행동이나 선택을 이해하는 데 도움이 되었다."
+      },
+      {
+        "id": "Q6",
+        "section": "Information Connection Support",
+        "construct": "",
+        "text": "캐릭터 정보를 연결하면서 현재 장면에 대한 내 해석의 근거를 구체화할 수 있었다."
+      },
+      {
+        "id": "Q7",
+        "section": "Information Connection Support",
+        "construct": "",
+        "text": "캐릭터 정보를 연결하면서 이전에는 주목하지 않았던 정보 간의 관계를 발견할 수 있었다."
+      },
+      {
+        "id": "Q8",
+        "section": "Reference Relevance",
+        "construct": "",
+        "text": "AI가 제공한 레퍼런스는 내가 작성한 캐릭터 해석과 관련이 있었다."
+      },
+      {
+        "id": "Q9",
+        "section": "Reference Relevance",
+        "construct": "",
+        "text": "AI가 제공한 레퍼런스가 왜 내 캐릭터 해석과 관련되는지 이해할 수 있었다."
+      },
+      {
+        "id": "Q10",
+        "section": "Reference Relevance",
+        "construct": "",
+        "text": "AI가 제공한 레퍼런스에는 내 캐릭터 해석에 참고할 만한 내용이 있었다."
+      },
+      {
+        "id": "Q11",
+        "section": "Technology-Supported Reflection Inventory",
+        "construct": "Insight",
+        "text": "시스템을 사용하면서 기존의 캐릭터 해석을 다시 생각해보게 되었다."
+      },
+      {
+        "id": "Q12",
+        "section": "Technology-Supported Reflection Inventory",
+        "construct": "Insight",
+        "text": "시스템을 사용하면서 캐릭터를 바라보는 방식을 이전과 다르게 생각해보게 되었다."
+      },
+      {
+        "id": "Q13",
+        "section": "Technology-Supported Reflection Inventory",
+        "construct": "Insight",
+        "text": "시스템은 캐릭터를 해석하면서 막히거나 어려웠던 부분을 다른 방식으로 생각해볼 아이디어를 제공했다."
+      },
+      {
+        "id": "Q14",
+        "section": "Creativity Support Index",
+        "construct": "Exploration",
+        "text": "시스템을 사용하면서 여러 가지 캐릭터 해석을 쉽게 탐색할 수 있었다."
+      },
+      {
+        "id": "Q15",
+        "section": "Creativity Support Index",
+        "construct": "Exploration",
+        "text": "시스템은 서로 다른 캐릭터 해석이나 가능성을 비교해보는 데 도움이 되었다."
+      },
+      {
+        "id": "Q16",
+        "section": "Creativity Support Index",
+        "construct": "Exploration",
+        "text": "시스템을 사용하면서 평소에는 생각하지 않았던 캐릭터 해석을 고려해볼 수 있었다."
+      },
+      {
+        "id": "Q17",
+        "section": "Creativity Support Index",
+        "construct": "Exploration",
+        "text": "시스템을 사용하면서 하나의 해석에 머무르지 않고 여러 연기 가능성을 탐색할 수 있었다."
+      },
+      {
+        "id": "Q18",
+        "section": "Interpretation Ownership",
+        "construct": "",
+        "text": "시스템을 사용해 구성한 캐릭터 해석이 ‘나의 해석’이라는 느낌이 들었다."
+      },
+      {
+        "id": "Q19",
+        "section": "Interpretation Ownership",
+        "construct": "",
+        "text": "이 캐릭터 해석은 내가 직접 구성한 결과라고 느꼈다."
+      },
+      {
+        "id": "Q20",
+        "section": "Interpretation Ownership",
+        "construct": "",
+        "text": "시스템을 사용한 후에도 캐릭터 해석의 주체가 나 자신이라고 느꼈다."
+      }
+    ]
   }
 }

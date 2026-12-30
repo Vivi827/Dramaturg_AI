@@ -1,5 +1,13 @@
 # 변경 기록
 
+## v8 — 2026-12-30 · 참여자 비밀번호, 사후 설문, 구글 시트 기록
+
+- **비밀번호**: 콘솔 [코드·비밀번호]에서 코드마다 8자 비밀번호를 발급(한 번만 표시). `access/{code}`에 PBKDF2 해시만 저장하고, 입장 화면에서 코드와 함께 확인. 5회 실패 시 30초 대기. 미리보기·데모는 생략.
+- **사후 설문**: 연구자가 단계를 '완료'로 바꾸면 참여자 화면에 `config/survey`의 7점 척도 문항(연구진 사후 설문지 v1.0, 20문항)이 나오고, 제출 후 "수고하셨습니다". 응답은 클릭마다 `runs/{code}/survey/post`에 저장, `survey_open`·`survey_answer`·`survey_submit` 이벤트. 빈 문항이 있으면 번호를 알려 주고 한 번 더 누르면 제출. 콘솔 실시간 보기·JSON 내보내기에 포함.
+- **구글 시트 기록**: 콘솔 [시트 기록]에서 켜면, 콘솔이 열려 있는 동안 참여자 코드별 탭을 만들어 이벤트(A–F)와 설문(H–K)을 Google Sheets 커넥터로 기록. 진행 위치는 `sync/` (소유자 전용)에 저장해 다시 열면 이어서 씀. 미리보기 기록은 제외.
+- capabilities: `access`(참여 가능 이상 읽기)·`sync`(소유자 전용) 규칙, `sessions/{self}`를 admin → interact로 낮춤(참여자를 편집자가 아닌 역할로 초대 가능), `mcp` Google Sheets(get_spreadsheet, append_values, update_values, update_spreadsheet) 추가.
+- 데모: `config/survey`를 시드에 포함. `demo/index.html` 재생성.
+
 ## 대본 — 2026-12-01 · 배경 페이지 추가
 
 - 참여자가 입장하면 [과제 시작] 전에 작품 배경(5줄)을 먼저 본다. 내용은 `data/study-config.json`의 `script.background`에서 읽는다(없으면 예전처럼 제목과 버튼만).

@@ -3,11 +3,14 @@
     "rules": [
       { "path": "", "read": "view", "write": "owner" },
       { "path": "pool", "read": "owner", "write": "owner" },
+      { "path": "access", "read": "interact", "write": "owner" },
+      { "path": "sync", "read": "owner", "write": "owner" },
       { "path": "wizardlog", "read": "owner", "write": "owner" },
       { "path": "sessions", "read": "owner", "write": "owner" },
-      { "path": "sessions/{self}", "read": "admin", "write": "admin" }
+      { "path": "sessions/{self}", "read": "interact", "write": "interact" }
     ]
   },
   "user": {},
-  "downloads": true
+  "downloads": true,
+  "mcp": { "servers": [ { "server": "Google Sheets", "tools": ["get_spreadsheet", "append_values", "update_values", "update_spreadsheet"] } ] }
 }
