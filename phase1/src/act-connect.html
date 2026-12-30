@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400;600&display=swap">
 <style>
-/* Phase 1 v7. Screen 1: Character Journey | Beats | Scripts. Screen 2: Character Journey | Beats | Connections, Dramaturgy Agent as a collapsible chat panel.
+/* Phase 1 v8. Screen 1: Character Journey | Beats | Scripts. Screen 2: Character Journey | Beats | Connections, Dramaturgy Agent as a collapsible chat panel.
    The script typeface is used only inside the Scripts pane (script sheet and Backstory note). One accent colour; colour marks state, not identity. */
 :root{
   --paper:#eef0ee; --sheet:#fbfbfa; --ink:#1e2226; --muted:#5f666d; --faint:#959ca3; --rule:#d7dad7;
@@ -225,6 +225,25 @@ select{appearance:none;-webkit-appearance:none;padding-right:36px;cursor:pointer
 .done-over h1{margin:0;font-size:22px;font-weight:600}
 
 #agentSlot{display:contents}
+
+/* post-task survey */
+.sv-scroll{flex:1;min-height:0;overflow:auto;padding:24px 16px 48px}
+.sv{max-width:720px;margin:0 auto;display:grid;gap:14px}
+.sv h1{font-size:20px;font-weight:600;margin:0}
+.sv-intro{margin:0;color:var(--muted);word-break:keep-all}
+.sv-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.sv-item fieldset{border:1px solid var(--rule);border-radius:8px;background:var(--sheet);padding:12px 14px;margin:0;min-width:0}
+.sv-item legend{float:left;width:100%;padding:0;margin:0 0 10px;font-size:14px;line-height:1.6;word-break:keep-all}
+.sv-n{color:var(--muted);font-family:var(--f-mono);font-size:12px;margin-right:2px}
+.sv-scale{clear:both;display:grid;gap:6px}
+.sv-opt{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border:1px solid var(--rule);border-radius:6px;cursor:pointer;background:var(--paper);text-align:center;min-width:0}
+.sv-opt:hover{border-color:var(--muted)}
+.sv-opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.sv-opt input{margin:0}
+.sv-v{font-family:var(--f-mono);font-size:13px}
+.sv-l{font-size:11px;color:var(--muted);line-height:1.3;word-break:keep-all}
+.sv-foot{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.sv-foot .err{color:var(--danger);font-size:13px;margin-right:auto}
 /* wizard */
 .wz{height:100%;display:grid;grid-template-columns:230px minmax(0,1fr) minmax(340px,420px);grid-template-rows:auto minmax(0,1fr);gap:12px;padding:12px 16px}
 .wz-h{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -294,6 +313,10 @@ select{appearance:none;-webkit-appearance:none;padding-right:36px;cursor:pointer
 .tl-item.mode{font-weight:600}
 .tl-item .d{overflow-wrap:anywhere;color:var(--muted);font-size:12px}
 .tl-item .lbl{color:var(--ink);font-size:13px}
+.pwbox{border:1px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:10px 12px;margin:0 0 12px;display:grid;gap:6px;justify-items:start}
+.pwbox .pw{font-size:24px;letter-spacing:.12em;color:var(--ink)}
+.pwbox p{margin:0;font-size:12px}
+.acc-row{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--rule);font-size:13px}
 @media (max-width:960px){
   .wz{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
   .wz .panel{max-height:70vh}
@@ -324,7 +347,7 @@ const MIN_LINKS = 2;
 const CHEV = '<svg class="chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 let db = null, user = null, downloads = null, uid = null, isOwner = false;
-const cfg = { script: null, practice: null, settings: { showPolarity: false } };
+const cfg = { script: null, practice: null, settings: { showPolarity: false }, survey: null };
 let MODE = null; // 'participant' | 'wizard'
 const cfgListeners = [];
 
@@ -375,6 +398,20 @@ function onWriteError(e) {
 }
 const strip = o => { const { id, ...r } = o; return r; };
 
+/* ---------- participant passwords: the researcher issues one per code; only a salted PBKDF2 hash is stored ---------- */
+const PW_ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', PW_LEN = 8, PW_ITER = 150000;
+const normPw = x => String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+function genPw() { const a = new Uint32Array(PW_LEN); crypto.getRandomValues(a); return Array.from(a, x => PW_ALPHA[x % PW_ALPHA.length]).join(''); }
+const fmtPw = p => p.slice(0, 4) + '-' + p.slice(4);
+const b64 = u8 => btoa(String.fromCharCode(...u8));
+const unb64 = x => Uint8Array.from(atob(x), c => c.charCodeAt(0));
+async function pwHash(pw, saltB64, iter) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(normPw(pw)), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: unb64(saltB64), iterations: iter }, key, 256);
+  return b64(new Uint8Array(bits));
+}
+async function makeAccess(pw) { const salt = new Uint8Array(16); crypto.getRandomValues(salt); const sb = b64(salt); return { salt: sb, iter: PW_ITER, hash: await pwHash(pw, sb, PW_ITER), issuedAt: now() }; }
+
 /* ---------- boot ---------- */
 async function boot() {
   if (!window.claude || typeof window.claude.use !== 'function') { centerMsg('Act & Connect', '초대받은 계정으로 로그인한 뒤 다시 열어 주세요'); return; }
@@ -385,7 +422,7 @@ async function boot() {
   const me = await user.me().catch(() => null);
   uid = me && me.id;
   if (!uid) { centerMsg('Act & Connect', '초대받은 계정으로 로그인한 뒤 다시 열어 주세요'); return; }
-  ['script', 'practice', 'settings'].forEach(k => {
+  ['script', 'practice', 'settings', 'survey'].forEach(k => {
     db.doc('config/' + k).onSnapshot(s => {
       if (k === 'settings') cfg.settings = s.exists ? { showPolarity: false, ...s.data() } : { showPolarity: false };
       else cfg[k] = s.exists ? s.data() : null;
@@ -482,7 +519,7 @@ function fromAbs(ls, a) { let i = ls.length - 1; while (i > 0 && ls[i] > a) i--;
 const P = {
   sessRef: null, runRef: null, run: null, code: null,
   beats: new Map(), nodes: new Map(), interps: new Map(), links: new Map(), notes: new Map(),
-  requests: new Map(), responses: new Map(), decisions: [],
+  requests: new Map(), responses: new Map(), decisions: [], survey: new Map(), pwFails: 0, pwLockUntil: 0,
   ui: { screen: 'collect', sceneId: null, agentOpen: false, selInterp: null, cvScroll: null, viewport: null },
   sel: null, fmenuStage: null, selBeat: null, unseen: false, seen: new Set(), shown: new Set(), lastType: null, unsubs: [], preview: false,
   selLink: null, flashBid: null, flashHl: null, scrollLine: null, scrollMem: {}
@@ -554,7 +591,9 @@ function renderEntry(err = '') {
     <h1 style="text-align:center">Act &amp; Connect</h1>
     <label for="codeInput">참여자 코드</label>
     <input id="codeInput" type="text" autocomplete="off" inputmode="latin" placeholder="P01" maxlength="3" aria-describedby="codeErr">
-    <div class="err" id="codeErr">${esc(err)}</div>
+    ${needPw() ? `<label for="pwInput">비밀번호</label>
+    <input id="pwInput" type="password" autocomplete="off" maxlength="12" aria-describedby="codeErr">` : ''}
+    <div class="err" id="codeErr" role="alert">${esc(err)}</div>
     <button class="pri" type="submit">입장</button></form></div></div>`;
   bindPreviewBar();
   const f = $('#entry'), inp = $('#codeInput'); inp.focus();
@@ -562,9 +601,27 @@ function renderEntry(err = '') {
     e.preventDefault();
     const code = inp.value.trim().toUpperCase();
     if (!/^P\d{2}$/.test(code)) { $('#codeErr').textContent = 'P와 숫자 두 자리로 입력해 주세요 (예: P01)'; return; }
-    f.querySelector('button').disabled = true;
+    const btn = f.querySelector('button');
+    if (needPw()) {
+      const wait = P.pwLockUntil - now(); if (wait > 0) { $('#codeErr').textContent = `${Math.ceil(wait / 1000)}초 뒤에 다시 시도해 주세요`; return; }
+      btn.disabled = true; $('#codeErr').textContent = '';
+      const ok = await checkPw(code, ($('#pwInput') || {}).value || '');
+      if (ok !== true) { btn.disabled = false; P.pwFails += 1; if (P.pwFails >= 5) { P.pwFails = 0; P.pwLockUntil = now() + 30000; } $('#codeErr').textContent = ok; return; }
+      P.pwFails = 0;
+    }
+    btn.disabled = true;
     await openRun(code, true);
   });
+}
+// the owner's preview and the browser demo skip the password
+const needPw = () => !P.preview && !window.ActConnectDemo;
+async function checkPw(code, pw) {
+  if (!normPw(pw)) return '비밀번호를 입력해 주세요';
+  let a; try { a = await db.doc('access/' + code).get(); } catch (e) { return '확인하지 못했습니다. 연구자에게 알려 주세요'; }
+  if (!a.exists) return '코드나 비밀번호가 맞지 않습니다';
+  const d = a.data();
+  try { return (await pwHash(pw, d.salt, d.iter || PW_ITER)) === d.hash ? true : '코드나 비밀번호가 맞지 않습니다'; }
+  catch (e) { return '확인하지 못했습니다. 연구자에게 알려 주세요'; }
 }
 function previewBar() { return `<div class="banner" style="background:var(--accent-soft)">참여자 화면 미리보기 · 소유자 계정의 연습용 기록입니다 <button type="button" id="backConsole" style="margin-left:8px">콘솔로 돌아가기</button></div>`; }
 function bindPreviewBar() { const b = $('#backConsole'); if (b) b.onclick = () => { stopParticipant(); P.unsubSess && P.unsubSess(); P.unsubSess = null; startWizard(); }; }
@@ -572,11 +629,11 @@ function resetUi() { P.ui = { screen: 'collect', sceneId: null, agentOpen: false
 function stopParticipant() {
   flush(); clearTimeout(uiTimer); uiTimer = null;
   P.unsubs.forEach(u => { try { u(); } catch (e) {} }); P.unsubs = []; P.runRef = null; P.run = null;
-  ['beats', 'nodes', 'interps', 'links', 'notes', 'requests', 'responses'].forEach(k => P[k].clear());
+  ['beats', 'nodes', 'interps', 'links', 'notes', 'requests', 'responses', 'survey'].forEach(k => P[k].clear());
   P.decisions = []; P.seen.clear(); P.shown.clear(); P.sel = null; P.selLink = null; resetUi(); hideFmenu();
 }
 
-const COLS = ['beats', 'nodes', 'interps', 'links', 'notes', 'requests', 'responses', 'decisions'];
+const COLS = ['beats', 'nodes', 'interps', 'links', 'notes', 'requests', 'responses', 'decisions', 'survey'];
 async function openRun(code, fromEntry = false) {
   P.code = code;
   P.runRef = P.sessRef.collection('runs').doc(code);
@@ -642,6 +699,7 @@ function renderParticipant() {
   const bgList = Array.isArray(sc.background) ? sc.background.filter(Boolean) : [];
   const bgHtml = bgList.length ? `<section class="bgi" aria-label="배경"><h2>배경</h2><ul>${bgList.map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>` : '';
   if (!P.run.taskStartAt && P.run.phase !== 'done') { root.innerHTML = `<div class="wrap">${P.preview ? previewBar() : ''}<div class="center${bgHtml ? ' intro' : ''}"><div style="text-align:center"><h1>${esc(sc.title || 'Act & Connect')}</h1>${bgHtml}<button class="pri" type="button" data-act="startTask">과제 시작</button></div></div></div>`; bindPreviewBar(); return; }
+  if (P.run.phase === 'done' && surveyPending()) { renderSurvey(); return; }
   const startBar = '';
   const collect = P.ui.screen === 'collect';
   root.innerHTML = `<div class="wrap">${P.preview ? previewBar() : ''}
@@ -675,6 +733,48 @@ function flushAllEdits() {
   for (const id of [...interpTimers.keys()]) saveInterpNow(id);
   if (noteTimer) saveNoteNow();
 }
+
+/* ---------- post-task survey: shown when the researcher sets the phase to done ---------- */
+const surveyPending = () => !!(cfg.survey && (cfg.survey.items || []).length) && !(P.survey.get('post') || {}).submittedAt;
+function surveyDoc() { return P.survey.get('post') || { id: 'post', mode: 'task', answers: {}, startedAt: null, submittedAt: null }; }
+function surveyData(d) { return { mode: 'task', version: (cfg.survey && cfg.survey.version) || '', answers: d.answers || {}, startedAt: d.startedAt || null, submittedAt: d.submittedAt || null, updatedAt: now() }; }
+function renderSurvey() {
+  const sv = cfg.survey; const d = surveyDoc(); const ans = d.answers || {};
+  const sc = sv.scale || {}; const min = sc.min || 1, max = sc.max || 7, labels = sc.labels || {};
+  const nums = []; for (let v = min; v <= max; v++) nums.push(v);
+  if (!d.startedAt) { d.startedAt = now(); P.survey.set('post', d); write(ref('survey', 'post'), surveyData(d)); log('survey_open', { version: sv.version || '' }); }
+  root.innerHTML = `<div class="wrap">${P.preview ? previewBar() : ''}<div class="sv-scroll"><form class="sv" id="svForm" novalidate>
+    ${sv.title ? `<h1>${esc(sv.title)}</h1>` : ''}${(sv.intro || []).map(t => `<p class="sv-intro">${esc(t)}</p>`).join('')}
+    <ol class="sv-list">${sv.items.map((it, i) => `<li class="sv-item" id="svi-${esc(it.id)}"><fieldset><legend><span class="sv-n">${i + 1}.</span> ${esc(it.text)}</legend>
+      <div class="sv-scale" style="grid-template-columns:repeat(${nums.length},minmax(0,1fr))">${nums.map(v => `<label class="sv-opt"><input type="radio" name="sv-${esc(it.id)}" value="${v}" data-sv="${esc(it.id)}" ${ans[it.id] === v ? 'checked' : ''}><span class="sv-v">${v}</span>${labels[v] ? `<span class="sv-l">${esc(labels[v])}</span>` : ''}</label>`).join('')}</div></fieldset></li>`).join('')}</ol>
+    <div class="sv-foot"><span class="err" id="svErr" role="alert"></span><button type="submit" class="pri">제출</button></div></form></div></div>`;
+  bindPreviewBar();
+}
+document.addEventListener('change', e => {
+  if (MODE !== 'participant' || !P.run || !e.target.dataset || !e.target.dataset.sv) return;
+  const d = surveyDoc(); if (d.submittedAt) return;
+  const id = e.target.dataset.sv, v = +e.target.value; const before = (d.answers || {})[id];
+  d.answers = { ...(d.answers || {}), [id]: v }; P.survey.set('post', d); write(ref('survey', 'post'), surveyData(d));
+  log('survey_answer', { item: id, value: v, before: before == null ? null : before });
+  const err = $('#svErr'); if (err) err.textContent = '';
+  const b = $('#svForm button[type=submit]'); if (b && b.dataset.armed) { b.dataset.armed = ''; b.textContent = '제출'; }
+});
+document.addEventListener('submit', e => {
+  if (MODE !== 'participant' || !P.run || e.target.id !== 'svForm') return;
+  e.preventDefault();
+  const d = surveyDoc(); const items = (cfg.survey && cfg.survey.items) || [];
+  const miss = items.map((it, i) => ({ it, n: i + 1 })).filter(x => !(d.answers || {})[x.it.id]);
+  const btn = e.target.querySelector('button[type=submit]');
+  if (miss.length && btn.dataset.armed !== '1') {
+    btn.dataset.armed = '1'; btn.textContent = '이대로 제출';
+    $('#svErr').textContent = `응답하지 않은 문항이 ${miss.length}개 있습니다 (${miss.map(x => x.n).join(', ')}번)`;
+    const first = $('#svi-' + miss[0].it.id); if (first) first.scrollIntoView({ block: 'center' });
+    return;
+  }
+  d.submittedAt = now(); P.survey.set('post', d); write(ref('survey', 'post'), surveyData(d));
+  log('survey_submit', { answered: items.length - miss.length, total: items.length, missing: miss.map(x => x.it.id) }); flush();
+  renderParticipant();
+});
 
 /* ---------- Character Journey (both screens) ---------- */
 function renderJourney() {
@@ -1347,20 +1447,25 @@ function decide(card, dec) {
 const Z = {
   runs: new Map(), pending: new Map(), uidUnsubs: new Map(), runUnsubs: new Map(), unsubs: [],
   sel: null, selUnsubs: [], d: null, pool: new Map(), tab: 'live', selReq: null, picked: new Set(),
-  f: { branch: '', polarity: '', src: '', q: '' }, sound: false, tl: null, tlFilter: 'all', fresh: new Map(), markerNote: ''
+  f: { branch: '', polarity: '', src: '', q: '' }, sound: false, tl: null, tlFilter: 'all', fresh: new Map(), markerNote: '',
+  access: new Map(), accessOpen: false, issued: null
 };
-const ZCOLS = ['beats', 'nodes', 'interps', 'links', 'notes', 'requests', 'responses', 'decisions'];
+const ZCOLS = ['beats', 'nodes', 'interps', 'links', 'notes', 'requests', 'responses', 'decisions', 'survey'];
 function runKey(r) { return r.uid + '/' + r.code; }
 function runBase(r) { return db.doc(`sessions/${r.uid}/runs/${r.code}`); }
 function startWizard() {
   MODE = 'wizard'; flush();
   root.innerHTML = `<div class="wz"><header class="wz-h"><h1>Act &amp; Connect <span>· 위저드 콘솔</span></h1><span class="spacer"></span>
-    <button type="button" id="zSound" aria-pressed="false">알림음 꺼짐</button><button type="button" id="zPreview">참여자 화면 미리보기</button>${window.ActConnectDemo ? '<button type="button" id="zDemoReset" class="danger">데모 초기화</button>' : ''}</header>
+    <button type="button" id="zSound" aria-pressed="false">알림음 꺼짐</button><span id="zSync" class="muted" style="font-size:12px"></span><button type="button" id="zSheet">시트 기록</button><button type="button" id="zAccess">코드·비밀번호</button><button type="button" id="zPreview">참여자 화면 미리보기</button>${window.ActConnectDemo ? '<button type="button" id="zDemoReset" class="danger">데모 초기화</button>' : ''}</header>
     <section class="panel" aria-label="세션 목록"><div class="panel-h">세션</div><div class="panel-b" id="zList"></div></section>
     <section class="panel" aria-label="선택한 세션"><div id="zMain" style="display:flex;flex-direction:column;min-height:0;height:100%"></div></section>
     <section class="panel" aria-label="요청과 응답 풀"><div id="zRight" style="display:flex;flex-direction:column;min-height:0;height:100%"></div></section></div>`;
   $('#zSound').onclick = e => { Z.sound = !Z.sound; e.target.textContent = Z.sound ? '알림음 켜짐' : '알림음 꺼짐'; e.target.setAttribute('aria-pressed', Z.sound); if (Z.sound) beep(); };
   $('#zPreview').onclick = () => { stopWizard(); startParticipant(true); };
+  $('#zAccess').onclick = () => { Z.accessOpen = !Z.accessOpen; Z.issued = null; SY.open = false; renderZMain(); };
+  $('#zSheet').onclick = () => { SY.open = !SY.open; Z.accessOpen = false; Z.issued = null; renderZMain(); };
+  Z.unsubs.push(db.doc('sync/settings').onSnapshot(sn => { SY.settings = sn.exists ? sn.data() : null; syncKick(); if (SY.open) renderZMain(); }, () => {}));
+  Z.unsubs.push(db.collection('access').onSnapshot(s => { Z.access = new Map(s.docs.map(d => [d.id, d.data()])); if (Z.accessOpen) renderZMain(); }, () => {}));
   const dr = $('#zDemoReset'); if (dr) dr.onclick = () => { if (armConfirm(dr, '한 번 더 누르면 초기화')) window.ActConnectDemo.reset(); };
   Z.unsubs.push(db.collection('pool').onSnapshot(s => { Z.pool = new Map(s.docs.map(d => [d.id, { id: d.id, ...d.data() }])); renderRight(); }, () => {}));
   Z.unsubs.push(db.collection('sessions').onSnapshot(s => {
@@ -1377,19 +1482,21 @@ function stopWizard() {
   Z.uidUnsubs.forEach(u => u()); Z.uidUnsubs.clear();
   Z.runUnsubs.forEach(u => u()); Z.runUnsubs.clear();
   Z.selUnsubs.forEach(u => u()); Z.selUnsubs = [];
-  Z.runs.clear(); Z.pending.clear(); Z.sel = null; Z.d = null; Z.selReq = null; Z.picked.clear();
+  Z.runs.clear(); Z.pending.clear(); Z.sel = null; Z.d = null; Z.selReq = null; Z.picked.clear(); Z.issued = null; Z.accessOpen = false;
+  syncStopAll(); SY.open = false;
 }
 function onRuns(u, snap) {
   const seen = new Set();
   snap.docs.forEach(d => {
     const r = { uid: u, code: d.id, ...d.data() }; const k = runKey(r); seen.add(k); Z.runs.set(k, r);
+    if (syncOn() && r.uid !== uid) syncRun(r);
     if (!Z.runUnsubs.has(k)) Z.runUnsubs.set(k, runBase(r).collection('requests').where('status', '==', 'pending').onSnapshot(s => {
       const prev = Z.pending.get(k) || 0; Z.pending.set(k, s.size);
       if (s.size > prev && Z.sound) beep();
       renderList();
     }, () => {}));
   });
-  for (const k of [...Z.runs.keys()]) if (k.startsWith(u + '/') && !seen.has(k)) { Z.runs.delete(k); const un = Z.runUnsubs.get(k); if (un) { un(); Z.runUnsubs.delete(k); } if (Z.sel === k) selectRun(null); }
+  for (const k of [...Z.runs.keys()]) if (k.startsWith(u + '/') && !seen.has(k)) { Z.runs.delete(k); syncDrop(k); const un = Z.runUnsubs.get(k); if (un) { un(); Z.runUnsubs.delete(k); } if (Z.sel === k) selectRun(null); }
   renderList();
   if (Z.sel && Z.runs.has(Z.sel)) { renderZHead(); renderLive(); }
 }
@@ -1403,7 +1510,7 @@ function renderList() {
 }
 document.addEventListener('click', e => { if (MODE !== 'wizard') return; const b = e.target.closest('[data-run]'); if (b) selectRun(b.dataset.run); });
 function selectRun(k) {
-  Z.selUnsubs.forEach(u => u()); Z.selUnsubs = []; Z.sel = k; Z.selReq = null; Z.picked.clear(); Z.tl = null; Z.fresh.clear();
+  Z.selUnsubs.forEach(u => u()); Z.selUnsubs = []; Z.sel = k; Z.selReq = null; Z.picked.clear(); Z.tl = null; Z.fresh.clear(); if (k) { Z.accessOpen = false; Z.issued = null; SY.open = false; }
   Z.d = { events: [] }; ZCOLS.forEach(c => { Z.d[c] = new Map(); });
   renderList();
   if (!k) { renderZMain(); renderRight(); return; }
@@ -1423,6 +1530,8 @@ function selectRun(k) {
 function selRun() { return Z.sel ? Z.runs.get(Z.sel) : null; }
 function renderZMain() {
   const el = $('#zMain'); if (!el) return;
+  if (SY.open) { renderSheet(el); return; }
+  if (Z.accessOpen) { renderAccess(el); return; }
   const r = selRun();
   if (!r) { el.innerHTML = `<div class="panel-h">세션</div><div class="panel-b"><p class="muted">왼쪽에서 세션을 고르세요.</p>${!cfg.script ? '<p class="muted">아직 config/script가 없습니다. 참여자 화면에는 "연구 준비 중입니다"가 보입니다.</p>' : ''}</div>`; return; }
   el.innerHTML = `<div class="panel-h" id="zHead"></div>
@@ -1441,6 +1550,143 @@ function renderZHead() {
     <button type="button" data-zact="json">JSON 내보내기</button><button type="button" data-zact="csv">이벤트 CSV</button>
     <button type="button" class="danger" data-zact="del" ${r.exportedAt ? '' : 'disabled title="내보내기를 먼저 하세요"'}>세션 데이터 삭제</button>`;
 }
+/* ---------- Google Sheets: while this console is open it copies each participant's events and survey to the participant's own tab ---------- */
+const GS = 'Google Sheets';
+const SY = { settings: null, mcp: null, err: '', tabs: null, runs: new Map(), open: false };
+const GS_HEAD = ['시각', '과제 경과', '이벤트', '설명', '대상', '데이터(JSON)'];
+const syncOn = () => !!(SY.settings && SY.settings.enabled && SY.settings.spreadsheetId);
+const sid = () => SY.settings.spreadsheetId;
+const qTab = t => `'${String(t).replace(/'/g, "''")}'`;
+const localTs = t => t ? new Date(t).toLocaleString('sv-SE', { hour12: false }) : '';
+const syncRef = r => db.doc(`sync/r-${r.uid}-${r.code}`);
+function sheetIdOf(x) { x = String(x || '').trim(); const m = x.match(/\/d\/([A-Za-z0-9_-]{20,})/); return m ? m[1] : (/^[A-Za-z0-9_-]{20,}$/.test(x) ? x : ''); }
+function findSheets(o, depth = 0) { if (!o || typeof o !== 'object' || depth > 3) return null; if (Array.isArray(o.sheets)) return o.sheets; for (const v of Object.values(o)) { const f = findSheets(v, depth + 1); if (f) return f; } return null; }
+const callGS = (tool, input) => SY.mcp.callTool(GS, tool, input, { cache: false });
+const PAGE_ERR = { needs_reauth: 'Google Sheets 연결이 만료됐습니다. claude.ai 설정의 커넥터에서 다시 연결한 뒤 [다시 시도]를 누르세요.', server_not_connected: 'Google Sheets 커넥터가 연결돼 있지 않습니다. claude.ai 설정의 커넥터에서 추가한 뒤 [다시 시도]를 누르세요.', not_in_manifest: '이 페이지에서 Google Sheets 사용을 허용하지 않았습니다. [다시 시도]를 누르면 다시 묻습니다.', selection_required: 'Google Sheets 커넥터가 여러 개 연결돼 있습니다. 쓸 것을 고른 뒤 [다시 시도]를 누르세요.', blocked_by_policy: '조직 정책으로 Google Sheets 사용이 막혀 있습니다.', approval_required: '조직 정책상 승인이 필요해 시트에 쓸 수 없습니다.', not_granted: '이 화면에서는 커넥터를 쓸 수 없습니다.', capability_disabled: '이 화면에서는 커넥터를 쓸 수 없습니다.' };
+function syncFail(R, e) {
+  const code = e && e.code;
+  if (PAGE_ERR[code]) SY.err = PAGE_ERR[code];
+  else if (R) R.err = code === 'tool_error' ? '시트가 요청을 거절했습니다: ' + (e.message || '') : '시트가 응답하지 않아 멈췄습니다' + (code ? ` (${code})` : '') + '. [다시 시도]를 누르세요.';
+  else SY.err = '시트에 쓰지 못했습니다' + (code ? ` (${code})` : '');
+}
+async function syncKick() {
+  if (!syncOn()) { syncStopAll(); renderSyncBadge(); return; }
+  if (!SY.mcp) { SY.mcp = await claude.use('mcp').catch(() => null); if (!SY.mcp) { SY.err = PAGE_ERR.not_granted; renderSyncBadge(); return; } }
+  for (const r of Z.runs.values()) if (r.uid !== uid) syncRun(r);
+  for (const R of SY.runs.values()) pumpRun(R);
+  renderSyncBadge();
+}
+function syncDrop(k) { const R = SY.runs.get(k); if (!R) return; R.unsubE && R.unsubE(); R.unsubS && R.unsubS(); clearTimeout(R.timer); SY.runs.delete(k); }
+function syncStopAll() { for (const k of [...SY.runs.keys()]) syncDrop(k); SY.tabs = null; }
+async function syncRun(r) {
+  const k = runKey(r); if (SY.runs.has(k)) { SY.runs.get(k).r = r; return; }
+  const R = { r, lastSeq: 0, tab: null, rows: 0, surveyJson: null, batches: [], survey: null, busy: false, ready: false, err: '', lastAt: 0, timer: null };
+  SY.runs.set(k, R);
+  try { const d = await syncRef(r).get(); if (d.exists) { const x = d.data(); Object.assign(R, { lastSeq: x.lastSeq || 0, tab: x.tab || null, rows: x.rows || 0, surveyJson: x.surveyJson || null, lastAt: x.updatedAt || 0 }); } } catch (e) {}
+  if (SY.runs.get(k) !== R) return;
+  R.ready = true;
+  const base = runBase(r);
+  R.unsubE = base.collection('events').onSnapshot(sn => { R.batches = sn.docs.map(d => d.data()); pumpRun(R); }, () => {});
+  // answers change click by click: wait a moment so one write carries several
+  R.unsubS = base.collection('survey').doc('post').onSnapshot(sn => { R.survey = sn.exists ? sn.data() : null; clearTimeout(R.timer); R.timer = setTimeout(() => pumpRun(R), 2000); }, () => {});
+}
+function evRow(r, ev) { const j = JSON.stringify(ev.data || {}); return [localTs(ev.t), r.taskStartAt ? fmtDur(ev.t - r.taskStartAt) : '', ev.type, evLabel(ev), ev.target || '', j.length > 40000 ? j.slice(0, 40000) + '…' : j]; }
+function surveyRows(sv) {
+  const items = (cfg.survey && cfg.survey.items) || []; const a = sv.answers || {};
+  return [['설문 문항', '점수', '문항 내용', sv.submittedAt ? '제출 ' + localTs(sv.submittedAt) : '응답 중']].concat(items.map(it => [it.id, a[it.id] == null ? '' : a[it.id], it.text, '']));
+}
+async function ensureTab(R) {
+  if (!SY.tabs) { const res = await callGS('get_spreadsheet', { spreadsheetId: sid(), fields: ['sheets.properties.title'] }); SY.tabs = new Set((findSheets(res.payload) || []).map(x => x.properties && x.properties.title).filter(Boolean)); }
+  if (R.tab && SY.tabs.has(R.tab)) return;
+  let want = R.tab || R.r.code;
+  if (!R.tab) { let i = 2; while ([...SY.runs.values()].some(x => x !== R && x.tab === want)) want = `${R.r.code}-${i++}`; }
+  if (!SY.tabs.has(want)) {
+    await callGS('update_spreadsheet', { spreadsheetId: sid(), requests: [{ addSheet: { properties: { title: want, gridProperties: { frozenRowCount: 1 } } } }] });
+    SY.tabs.add(want);
+    await callGS('update_values', { spreadsheetId: sid(), range: qTab(want) + '!A1:F1', values: [GS_HEAD] });
+  }
+  R.tab = want;
+}
+async function pumpRun(R) {
+  if (R.busy || !R.ready || R.err || SY.err || !syncOn() || !SY.mcp) return;
+  const batches = R.batches.filter(b => (b.seq || 0) > R.lastSeq).sort((a, b) => a.seq - b.seq);
+  const sv = R.survey && (cfg.survey && (cfg.survey.items || []).length) ? R.survey : null;
+  const svJson = sv ? JSON.stringify([sv.answers || {}, sv.submittedAt || null]) : null;
+  if (!batches.length && (!svJson || svJson === R.surveyJson)) return;
+  R.busy = true; renderSyncBadge();
+  try {
+    await ensureTab(R);
+    if (batches.length) {
+      const rows = batches.flatMap(b => (b.events || []).map(ev => evRow(R.r, ev)));
+      if (rows.length) await callGS('append_values', { spreadsheetId: sid(), range: qTab(R.tab) + '!A:F', values: rows });
+      R.lastSeq = batches[batches.length - 1].seq; R.rows += rows.length;
+    }
+    if (svJson && svJson !== R.surveyJson) { const v = surveyRows(sv); await callGS('update_values', { spreadsheetId: sid(), range: `${qTab(R.tab)}!H1:K${v.length}`, values: v }); R.surveyJson = svJson; }
+    R.lastAt = now();
+    await syncRef(R.r).set({ uid: R.r.uid, code: R.r.code, tab: R.tab, lastSeq: R.lastSeq, rows: R.rows, surveyJson: R.surveyJson, updatedAt: R.lastAt });
+  } catch (e) { syncFail(R, e); }
+  R.busy = false; renderSyncBadge(); if (SY.open) renderZMain();
+  if (!R.err && !SY.err) setTimeout(() => pumpRun(R), 300);
+}
+function renderSyncBadge() {
+  const b = $('#zSync'); if (!b) return;
+  const errs = [...SY.runs.values()].filter(R => R.err).length;
+  b.textContent = !syncOn() ? '' : SY.err || errs ? '시트 기록 멈춤' : [...SY.runs.values()].some(R => R.busy) ? '시트에 쓰는 중…' : '시트 기록 중';
+  b.style.color = syncOn() && (SY.err || errs) ? 'var(--danger)' : '';
+}
+function renderSheet(el) {
+  const st = SY.settings || {}; const on = syncOn();
+  const list = [...SY.runs.values()].sort((a, b) => a.r.code.localeCompare(b.r.code));
+  el.innerHTML = `<div class="panel-h">구글 시트 기록<span class="spacer" style="flex:1"></span><button type="button" data-sact="close">닫기</button></div>
+    <div class="panel-b">
+      <form class="markers" id="gsForm" style="margin-bottom:10px"><input type="text" id="gsLink" placeholder="스프레드시트 링크" aria-label="스프레드시트 링크" value="${esc(st.url || '')}"><button type="submit">저장</button></form>
+      ${st.spreadsheetId ? `<p style="margin:0 0 10px"><a href="https://docs.google.com/spreadsheets/d/${esc(st.spreadsheetId)}/edit" target="_blank" rel="noopener">시트 열기 ↗</a></p>` : ''}
+      <div class="markers" style="margin-bottom:10px"><b>${on ? '기록 켜짐' : '기록 꺼짐'}</b><button type="button" class="${on ? '' : 'pri'}" data-sact="toggle" ${st.spreadsheetId ? '' : 'disabled title="먼저 링크를 저장하세요"'}>${on ? '기록 멈추기' : '기록 시작'}</button>${SY.err || list.some(R => R.err) ? '<button type="button" data-sact="retry">다시 시도</button>' : ''}</div>
+      ${SY.err ? `<div class="banner danger" style="text-align:left;border-radius:6px;margin-bottom:10px">${esc(SY.err)}</div>` : ''}
+      <p class="muted" style="font-size:12px;margin:0 0 8px">이 콘솔이 열려 있는 동안 참여자 코드마다 탭을 만들어 이벤트(A–F열)와 사후 설문(H–K열)을 씁니다. 참여자 화면의 기록은 약 10초마다 들어옵니다. 콘솔을 닫았다 다시 열면 빠진 기록부터 이어서 씁니다. 연구자 미리보기 기록과 비밀번호는 보내지 않습니다. 시트에 들어간 기록은 콘솔에서 세션 데이터를 삭제해도 남습니다.</p>
+      <div class="sec">참여자 ${list.length}</div>
+      ${list.length ? list.map(R => `<div class="acc-row"><b class="mono">${esc(R.r.code)}</b><span class="muted">탭 ${esc(R.tab || '-')} · ${R.rows}행${R.lastAt ? ' · ' + esc(localTs(R.lastAt)) : ''}</span><span class="spacer" style="flex:1"></span>${R.busy ? '<span class="muted">쓰는 중…</span>' : ''}${R.err ? `<span style="color:var(--danger)">${esc(R.err)}</span>` : ''}</div>`).join('') : `<p class="muted">${on ? '아직 입장한 참여자가 없습니다.' : '기록을 켜면 여기에 참여자별 상태가 보입니다.'}</p>`}
+    </div>`;
+  const f = $('#gsForm'); if (f) f.onsubmit = async e => { e.preventDefault(); const url = $('#gsLink').value.trim(); const id = sheetIdOf(url); if (!id) { toast('스프레드시트 링크를 확인해 주세요'); return; } await db.doc('sync/settings').set({ ...(SY.settings || {}), url, spreadsheetId: id, enabled: !!(SY.settings && SY.settings.enabled && SY.settings.spreadsheetId === id), updatedAt: now() }).catch(err => toast('저장하지 못했습니다' + (err && err.code ? ` (${err.code})` : ''))); SY.tabs = null; toast('저장했습니다'); };
+}
+document.addEventListener('click', async e => {
+  if (MODE !== 'wizard') return;
+  const t = e.target.closest('[data-sact]'); if (!t) return;
+  const a = t.dataset.sact;
+  if (a === 'close') { SY.open = false; renderZMain(); return; }
+  if (a === 'toggle') { const st = SY.settings || {}; SY.err = ''; await db.doc('sync/settings').set({ ...st, enabled: !syncOn(), updatedAt: now() }).catch(err => toast('저장하지 못했습니다' + (err && err.code ? ` (${err.code})` : ''))); return; }
+  if (a === 'retry') { SY.err = ''; SY.tabs = null; for (const R of SY.runs.values()) R.err = ''; syncKick(); renderZMain(); return; }
+});
+
+function renderAccess(el) {
+  const codes = [...Z.access.keys()].sort(); const iss = Z.issued;
+  el.innerHTML = `<div class="panel-h">참여자 코드·비밀번호<span class="spacer" style="flex:1"></span><button type="button" data-aact="close">닫기</button></div>
+    <div class="panel-b">
+      <form class="markers" id="accForm" style="margin-bottom:12px"><input type="text" id="accCode" placeholder="P01" maxlength="3" autocomplete="off" aria-label="참여자 코드" style="max-width:120px;font-family:var(--f-mono);text-transform:uppercase"><button type="submit" class="pri">비밀번호 발급</button></form>
+      ${iss ? `<div class="pwbox" role="status"><div><b class="mono">${esc(iss.code)}</b> 비밀번호</div><div class="pw mono">${esc(fmtPw(iss.pw))}</div><p class="muted">지금만 보이는 비밀번호입니다. 참여자에게 코드와 함께 전달하세요. 서버에는 해시만 저장됩니다.</p><span><button type="button" class="sm" data-aact="copy">복사</button> <button type="button" class="sm" data-aact="hide">확인했어요</button></span></div>` : ''}
+      <p class="muted" style="font-size:12px;margin:0 0 8px">비밀번호는 대문자·숫자 8자입니다. 입력할 때 하이픈과 대소문자는 구분하지 않습니다. 잊어버리면 다시 발급하세요. 이전 비밀번호는 그때부터 쓸 수 없습니다.</p>
+      <div class="sec">발급한 코드 ${codes.length}</div>
+      ${codes.length ? codes.map(c => `<div class="acc-row"><b class="mono">${esc(c)}</b><span class="muted">${new Date(Z.access.get(c).issuedAt || 0).toLocaleString('ko-KR', { hour12: false })} 발급</span><span class="spacer" style="flex:1"></span><button type="button" class="sm" data-aact="reissue" data-code="${esc(c)}">다시 발급</button><button type="button" class="sm danger" data-aact="del" data-code="${esc(c)}">삭제</button></div>`).join('') : '<p class="muted">아직 없습니다. 발급한 코드만 입장할 수 있습니다.</p>'}
+    </div>`;
+  const f = $('#accForm'); if (f) f.onsubmit = e => { e.preventDefault(); issuePw(($('#accCode').value || '').trim().toUpperCase(), false); };
+}
+async function issuePw(code, force) {
+  if (!/^P\d{2}$/.test(code)) { toast('P와 숫자 두 자리로 입력해 주세요 (예: P01)'); return; }
+  if (Z.access.has(code) && !force) { toast('이미 발급한 코드입니다. 목록에서 [다시 발급]을 누르세요'); return; }
+  const pw = genPw();
+  try { await db.doc('access/' + code).set(await makeAccess(pw)); Z.issued = { code, pw }; renderZMain(); }
+  catch (e) { toast('발급하지 못했습니다' + (e && e.code ? ` (${e.code})` : '')); }
+}
+document.addEventListener('click', async e => {
+  if (MODE !== 'wizard') return;
+  const t = e.target.closest('[data-aact]'); if (!t) return;
+  const a = t.dataset.aact;
+  if (a === 'close') { Z.accessOpen = false; Z.issued = null; renderZMain(); return; }
+  if (a === 'hide') { Z.issued = null; renderZMain(); return; }
+  if (a === 'copy') { try { await navigator.clipboard.writeText(fmtPw(Z.issued.pw)); toast('복사했습니다'); } catch (err) { toast('복사하지 못했습니다. 직접 적어 주세요'); } return; }
+  if (a === 'reissue') { if (!armConfirm(t, '한 번 더 누르면 다시 발급')) return; await issuePw(t.dataset.code, true); return; }
+  if (a === 'del') { if (!armConfirm(t, '한 번 더 누르면 삭제')) return; if (Z.issued && Z.issued.code === t.dataset.code) Z.issued = null; await db.doc('access/' + t.dataset.code).delete().catch(() => toast('삭제하지 못했습니다')); return; }
+});
 function zKind(r) { return 'task'; }
 function zMine(r, c) { const k = zKind(r); return [...Z.d[c].values()].filter(x => x.mode === k); }
 function renderLive() {
@@ -1469,9 +1715,15 @@ function renderLive() {
   el.innerHTML = `<dl class="kv"><div><dt>화면</dt><dd>${u.screen === 'connect' ? '연결·해석' : '수집·정리'}${u.screen === 'connect' ? (u.agentOpen ? ' · Agent 열림' : ' · Agent 닫힘') : ''}</dd></div><div><dt>Journey</dt><dd>${esc(u.sceneId === BACKSTORY ? 'Backstory' : (sceneIn(sc, u.sceneId) || {}).title || '-')}</dd></div><div><dt>보는 줄</dt><dd class="mono">${u.viewport && u.viewport.from != null ? `${u.viewport.from}–${u.viewport.to}` : '-'}</dd></div><div><dt>단계 대본</dt><dd>${kind === 'task' ? '과제' : '연습'}</dd></div><div><dt>마지막 활동</dt><dd data-ago="${r.lastActiveAt || 0}">${ago(r.lastActiveAt)}</dd></div><div><dt>비트 · 노드 · 연결</dt><dd class="mono">${bAll.length} · ${nodeSet.size} · ${ls.length}</dd></div></dl>
     <div class="sec">Journey (구간별 비트)</div><div class="jsum">${journey}</div>
     <div class="sec">해석 ${its.length}</div>${interpHtml || '<p class="muted">없음</p>'}
+    <div class="sec">사후 설문</div>${surveyBox()}
     <div class="sec">Backstory 노트</div><div class="mbox"><div class="p" style="white-space:pre-wrap">${note && note.text ? esc(note.text) : '<span class="muted">비어 있음</span>'}</div></div>
     <div class="sec">비트 ${bAll.length} · 완료 ${bAll.filter(isComplete).length}</div>${beatSecs || '<p class="muted">없음</p>'}
     <div class="sec">최근 이벤트 (최대 10초 지연)</div><div class="evlist">${Z.d.events.map(ev => `<div><span>${new Date(ev.t).toLocaleTimeString('ko-KR', { hour12: false })}</span><span>${esc(evLabel(ev))}</span></div>`).join('') || '<span class="muted">없음</span>'}</div>`;
+}
+function surveyBox() {
+  const sv = Z.d && Z.d.survey && Z.d.survey.get('post'); const total = ((cfg.survey && cfg.survey.items) || []).length;
+  if (!sv) return '<p class="muted">아직 없음</p>';
+  return `<div class="mbox"><div class="h">${sv.submittedAt ? '<span class="phase done">제출함</span>' : '<span class="phase task">응답 중</span>'}<span>${Object.keys(sv.answers || {}).length}/${total}문항</span></div></div>`;
 }
 const EV = {
   session_join: '입장', task_start: '과제 시작', screen_switch: '화면 전환', scene_open: 'Journey 이동', viewport: '보는 줄',
@@ -1480,7 +1732,8 @@ const EV = {
   node_place: '노드 놓기', node_move: '노드 이동', node_remove: '노드 빼기', link_create: '연결', link_delete: '연결 삭제',
   interp_create: '해석 생성', interp_edit: '해석 수정', interp_select: '해석 선택', interp_delete: '해석 삭제',
   agent_open: 'Agent 열기', agent_close: 'Agent 접기',
-  ref_request: '레퍼런스 요청', ref_response_shown: '응답 표시', ref_link_open: '출처 열기', ref_decision: '레퍼런스 결정', ref_chip_open: '참고 칩 열기'
+  ref_request: '레퍼런스 요청', ref_response_shown: '응답 표시', ref_link_open: '출처 열기', ref_decision: '레퍼런스 결정', ref_chip_open: '참고 칩 열기',
+  survey_open: '설문 열기', survey_answer: '설문 응답', survey_submit: '설문 제출'
 };
 const DEC_L = { accept: '채택', hold: '보류', reject: '배제' };
 function evLabel(ev) {
@@ -1493,6 +1746,8 @@ function evLabel(ev) {
   else if (ev.type === 'ref_request') x = (d.snapshot && (d.snapshot.name || d.snapshot.label)) || '';
   else if (ev.type === 'ref_decision') x = (DEC_L[d.decision] || d.decision) + (d.reason ? ` · ${d.reason}` : '');
   else if (ev.type === 'ref_response_shown' && d.waitMs) x = `대기 ${Math.round(d.waitMs / 1000)}초`;
+  else if (ev.type === 'survey_answer') x = `${d.item} = ${d.value}`;
+  else if (ev.type === 'survey_submit') x = `${d.answered}/${d.total}문항`;
   return (EV[ev.type] || ev.type) + (x ? ' · ' + x : '');
 }
 document.addEventListener('click', async e => {
@@ -1525,7 +1780,7 @@ async function exportRun(r, kind) {
   try {
     const all = await gatherRun(r);
     let filename, data;
-    if (kind === 'json') { filename = `${r.code}_session.json`; data = JSON.stringify({ exportedAt: new Date().toISOString(), code: r.code, specVersion: 'phase1-v7-draft', ...all }, null, 2); }
+    if (kind === 'json') { filename = `${r.code}_session.json`; data = JSON.stringify({ exportedAt: new Date().toISOString(), code: r.code, specVersion: 'phase1-v8', ...all }, null, 2); }
     else {
       const t0 = all.run.taskStartAt || null;
       const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
