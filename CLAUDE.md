@@ -7,6 +7,7 @@
 - `phase1/data/study-config.json` — `config/script`(『십이야』 3막 4장 ①~⑥, 배경 5줄), `config/settings`, `config/survey`(사후 설문 20문항)
 - `phase1/data/capabilities.json` — Artifact에 선언하는 db 규칙·mcp(Google Sheets)
 - `phase1/demo/` — 브라우저 데모(localStorage). `cd phase1 && python3 demo/build_demo.py .`로 재생성
+- `phase1/web/` — 배포판(GitHub Pages + Firebase `actconnect-p3`). `runtime.js`가 `src/act-connect.html`을 실행 시점에 불러오므로 src 변경이 그대로 반영된다. 설정은 `phase1/web/README.md`
 - 문서: `phase1/README.md`(데이터 구조), `phase1/SPEC.md`(기능·이벤트·분석 지표), `phase1/docs/MANUAL.md`(운영), `phase1/CHANGELOG.md`
 
 ## 규칙
@@ -18,7 +19,7 @@
 - Phase 1은 음성 녹음만 IRB 범위. 지우는 것은 요청받은 것만.
 
 ## 진행 중 (2026-12-30)
-- 브랜치 `feat/password-survey`: v8(비밀번호·사후 설문·구글 시트 기록). Artifact에는 이미 반영됨. 커밋·푸시·PR 병합 남음.
-- 구글 시트 기록은 연구자 콘솔의 [시트 기록] → [기록 시작]으로 켠다. 실제 Artifact에서 첫 기록 확인 필요.
+- 배포판(`phase1/web/`): Firebase 프로젝트·인증·Firestore(서울) 생성 완료. 남은 일: 연구자 UID를 `firestore.rules`에 넣어 게시, config·응답 풀 넣기, Apps Script 시트 연결, 실제 주소에서 점검.
+- 구글 시트 기록은 연구자 콘솔의 [시트 기록] → [기록 시작]으로 켠다. 오류가 나면 패널에 이유가 보인다. 고친 뒤 [다시 시도].
 - SPEC.md 8절 지표 중 비트 메모 수·범위 다시 선택 횟수는 현재 기능에 없음(정리 필요).
 - 비트 밖 자유 메모 기능 제안(대사에 붙는 메모, 비트 안이면 비트에 귀속) — 결정 대기.

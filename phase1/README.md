@@ -28,12 +28,14 @@
 
 ## 두 가지 실행 방식
 
-| | 연구 세션용 (claude.ai Artifact) | 데모 (`demo/index.html`) |
-| --- | --- | --- |
-| 실행 위치 | claude.ai에 게시한 Artifact | GitHub Pages 또는 로컬 브라우저 |
-| 데이터 | Artifact `db` (서버, 참여자별 접근 규칙) | 브라우저 localStorage (이 기기에만) |
-| 참여자·연구자 구분 | 초대받은 연구용 계정 / 게시자 계정 | 첫 화면에서 선택(연구자는 PIN) |
-| 용도 | 실제 Phase 1 세션 | 시연, 조작 연습, 파일럿 |
+| | 연구 세션용 (claude.ai Artifact) | 배포판 (`web/`) | 데모 (`demo/index.html`) |
+| --- | --- | --- | --- |
+| 실행 위치 | claude.ai에 게시한 Artifact | GitHub Pages | GitHub Pages 또는 로컬 브라우저 |
+| 데이터 | Artifact `db` (서버, 참여자별 접근 규칙) | Firebase Firestore (서버, `web/firestore.rules`) | 브라우저 localStorage (이 기기에만) |
+| 참여자·연구자 구분 | 초대받은 연구용 계정 / 게시자 계정 | 계정 없이 코드+비밀번호 / `?console`에서 구글 로그인 | 첫 화면에서 선택(연구자는 PIN) |
+| 용도 | 실제 Phase 1 세션 | Claude 계정 없는 참여자 세션 | 시연, 조작 연습, 파일럿 |
+
+배포판 설정·운영은 [web/README.md](web/README.md)를 봅니다.
 
 `src/act-connect.html`은 claude.ai Artifact의 runtime capabilities(`db`, `user`, `downloads`)에 의존하므로 그대로 열면 "초대받은 계정으로 로그인한 뒤 다시 열어 주세요"만 표시됩니다. `demo/index.html`은 같은 소스에 브라우저용 대체 런타임과 샘플 데이터를 붙인 것으로, `phase1/` 폴더에서 `python3 demo/build_demo.py .`로 다시 만듭니다. 소스를 고치면 데모도 다시 만들어 함께 커밋합니다.
 
