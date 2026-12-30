@@ -8,6 +8,7 @@ cfg_path = f'{REPO}/data/study-config.json'
 cfg = json.load(open(cfg_path if os.path.exists(cfg_path) else f'{REPO}/data/sample-config.json'))
 pool = json.load(open(f'{REPO}/data/sample-pool.json'))
 seed = {'config/script': cfg['script'], 'config/settings': cfg['settings']}
+if cfg.get('survey'): seed['config/survey'] = cfg['survey']
 for k, v in pool.items(): seed['pool/' + k] = v
 
 RUNTIME = r'''(function(){
