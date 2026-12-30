@@ -1,0 +1,27 @@
+rules_version = '2';
+// Act & Connect web deployment. Mirrors data/capabilities.json, tighter where Firestore allows:
+// participants can open their own run only by knowing its id (a hash of code + password), never list runs.
+// Researcher accounts: put each Firebase UID in the list below (the console shows it after a first sign-in),
+// then paste this file into Firebase console > Firestore > 규칙 and publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner() { return request.auth != null && request.auth.uid in ["RESEARCHER_UID"]; }
+    function signedIn() { return request.auth != null; }
+
+    // the researcher reads and writes everything
+    match /{document=**} { allow read, write: if owner(); }
+
+    // study script, practice, settings, survey: everyone reads
+    match /config/{id} { allow read: if true; }
+
+    // password check: one code at a time, no listing
+    match /access/{code} { allow get: if signedIn(); }
+
+    // a participant's run and everything under it
+    match /gruns/{rid} {
+      allow get, create, update: if signedIn() && rid.matches('r[0-9a-f]{32}');
+      // at least one segment below the run, so this never opens a listing of /gruns itself
+      match /{sub}/{rest=**} { allow read, write: if signedIn() && rid.matches('r[0-9a-f]{32}'); }
+    }
+  }
+}
