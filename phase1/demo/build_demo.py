@@ -30,13 +30,13 @@ window.ActConnectChooseRole = function(wantWizard){
   if (ok) finishRole(true); else { alert('PIN이 올바르지 않습니다. 참여자 화면으로 진행합니다.'); finishRole(false); }
 };
 var store = new Map();
-function load(){ store.clear(); var raw = null; try { raw = localStorage.getItem(KEY); } catch (e) {}
-  var obj = raw ? JSON.parse(raw) : {}; for (var k in obj) if (k.indexOf('config/') !== 0 && k.indexOf('pool/') !== 0) store.set(k, obj[k]); for (var s in SEED) store.set(s, JSON.parse(JSON.stringify(SEED[s]))); save(); }
+function load(fromOtherTab){ store.clear(); var raw = null; try { raw = localStorage.getItem(KEY); } catch (e) {}
+  var obj = raw ? JSON.parse(raw) : {}; for (var k in obj) if (k.indexOf('config/') !== 0 && k.indexOf('pool/') !== 0) store.set(k, obj[k]); for (var s in SEED) store.set(s, JSON.parse(JSON.stringify(SEED[s]))); if (!fromOtherTab) save(); }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(store))); } catch (e) {} }
 load();
 var subs = new Set();
 function notify(){ subs.forEach(function(f){ try { f(); } catch (e) { console.error(e); } }); }
-window.addEventListener('storage', function(e){ if (e.key === KEY) { load(); notify(); } });
+window.addEventListener('storage', function(e){ if (e.key === KEY) { load(true); notify(); } });
 function clone(v){ return v == null ? v : JSON.parse(JSON.stringify(v)); }
 function snapDoc(path){ var d = store.get(path); return { id: path.split('/').pop(), exists: !!d, data: function(){ return clone(d); }, metadata: {} }; }
 function commit(){ save(); notify(); }
