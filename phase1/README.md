@@ -73,6 +73,7 @@ sync/settings · sync/r-{uid}-{code}         소유자만  구글 시트 링크�
 pool/{cardId}                               소유자만  {type: reference|fallback, title, play, character, sourceType, branch, polarity, summary, quote, sourceUrl, keywords[], tags[]}
 wizardlog/{id}                              소유자만  {runKey, t, kind: marker|choice|phase, label, note}
 sessions/{uid}                              {activeCode}
+gruns/{r+해시}                              참여 가능 이상  계정 ID가 없는(조직 밖에서 초대된) 참여자의 run. 해시 = SHA-256(code + 비밀번호). 아래 runs/{code}와 같은 하위 구조 + {code, guest, released}
 sessions/{uid}/runs/{code}                  {phase, taskStartAt, ui{screen, sceneId, highlight, openBeatId, selectedInterpId, canvasScroll, viewport}, lastActiveAt}
   .../beats/{id}        {mode, source: script|backstory, sceneId, range, quote, text, evidence, purpose, verbs[{id, keys[], verb}], memos[{id, start, end, text}]}
   .../nodes/{beatId}    {mode, x, y}
