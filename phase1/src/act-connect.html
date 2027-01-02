@@ -120,6 +120,11 @@ select{appearance:none;-webkit-appearance:none;padding-right:36px;cursor:pointer
 .bt .bt-in:focus{outline:0;border-bottom:1.5px solid var(--accent)}
 .vline{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;min-width:0}
 .vline .bt-in{width:auto;min-width:6em;max-width:100%}
+.bt .bt-memo{font-weight:400;line-height:1.45;resize:vertical;min-height:2.4em;font-family:inherit;border-bottom-color:var(--rule)}
+.bkv{display:grid;grid-template-columns:5em minmax(0,1fr);gap:2px 8px;margin:6px 0 0;font-size:13px}
+.bkv dt{color:var(--muted)}
+.bkv dd{margin:0;white-space:pre-wrap}
+.bkv ul{margin:0;padding-left:16px}
 .vsrc{font-size:12px;color:var(--faint);line-height:1.5}
 .bt-row .x{opacity:0}
 .bt-row:hover .x,.bt-row .x:focus-visible,.bt-row .x.armed{opacity:1}
@@ -506,7 +511,7 @@ function beatWhereIn(sc, b) { const r = b.range; return `${sceneShortIn(sc, b.sc
 const inBeat = (b, p) => posCmp(b.range.start, p) <= 0 && posCmp(p, b.range.end) <= 0;
 function beatSnapIn(sc, b, om) {
   const sents = new Map(sentencesIn(sc, b).map(s => [s.key, s.text]));
-  return { id: b.id, label: labelIn(sc, b, om), source: isBSb(b) ? 'backstory' : 'script', where: beatWhereIn(sc, b), quote: b.quote || '', purpose: b.purpose || '',
+  return { id: b.id, label: labelIn(sc, b, om), source: isBSb(b) ? 'backstory' : 'script', where: beatWhereIn(sc, b), quote: b.quote || '', purpose: b.purpose || '', memo: b.memo || '',
     verbs: verbGroupsIn(sc, b).map(g => ({ verb: g.verb || '', sentences: g.keys.map(k => sents.get(k)).filter(Boolean) })) };
 }
 // absolute character offsets inside a multi-line text (Backstory note)
@@ -739,7 +744,7 @@ function renderTop() {
   const el = $('#top'); if (!el) return;
   const sc = curScript() || {};
   el.innerHTML = `<span class="stabs" role="group" aria-label="화면"><button type="button" data-screen="collect" aria-pressed="${P.ui.screen === 'collect'}">수집·정리</button><button type="button" data-screen="connect" aria-pressed="${P.ui.screen === 'connect'}">연결·해석${P.unseen && P.ui.screen !== 'connect' ? '<i class="dot" aria-label="새 응답"></i>' : ''}</button></span>
-    <span class="spacer"></span><span class="title">${esc(sc.title || '')}${sc.targetCharacter ? ` · ${esc(sc.targetCharacter)}` : ''}</span>`;
+    <span class="spacer"></span><span class="title">${esc(sc.title || '')}${sc.targetCharacter ? ` · ${esc(sc.targetCharacter)}` : ''}</span>${locked() ? '' : '<button type="button" class="pri" data-act="finishTask">해석 완료</button>'}`;
 }
 function switchScreen(to) {
   if (P.ui.screen === to) return;
@@ -754,7 +759,7 @@ function flushAllEdits() {
   if (noteTimer) saveNoteNow();
 }
 
-/* ---------- post-task survey: shown when the researcher sets the phase to done ---------- */
+/* ---------- post-task survey: shown when the participant presses [해석 완료] or the researcher sets the phase to done ---------- */
 const surveyPending = () => !!(cfg.survey && (cfg.survey.items || []).length) && !(P.survey.get('post') || {}).submittedAt;
 function surveyDoc() { return P.survey.get('post') || { id: 'post', mode: 'task', answers: {}, startedAt: null, submittedAt: null }; }
 function surveyData(d) { return { mode: 'task', version: (cfg.survey && cfg.survey.version) || '', answers: d.answers || {}, startedAt: d.startedAt || null, submittedAt: d.submittedAt || null, updatedAt: now() }; }
@@ -831,7 +836,8 @@ function renderBeats() {
     return `<article class="bt${connect && nodeSet.has(b.id) ? ' oncv' : ''}" data-bid="${b.id}" tabindex="-1"${connect && nodeSet.has(b.id) ? ' title="캔버스에 있음"' : ''}>
       <div class="bt-top" draggable="${locked() ? 'false' : 'true'}"><span class="bt-q">${esc(b.quote)}</span>${x('beatDel', `data-bid="${b.id}"`, '비트 삭제')}</div>
       <div class="bt-row"><span class="bt-l">목적</span><input type="text" class="bt-in" id="purpose-${b.id}" data-purpose="${b.id}" value="${esc(b.purpose || '')}" placeholder="~하기 위해" aria-label="목적" ${dis}><span></span></div>
-      ${vRows}</article>`;
+      ${vRows}
+      <div class="bt-row"><span class="bt-l">메모</span><textarea class="bt-in bt-memo" id="memo-${b.id}" data-memo="${b.id}" rows="2" placeholder="자유롭게 적기" aria-label="메모" ${dis}>${esc(b.memo || '')}</textarea><span></span></div></article>`;
   };
   el.innerHTML = `<div class="pane-h"><h2>Beats</h2></div><div class="pane-b" id="beatsBody"><div class="bwrap">${beatsIn(P.ui.sceneId).map(card).join('')}</div></div>`;
   $$('#beats .vin').forEach(fitInput);
@@ -853,13 +859,14 @@ function focusBeat(id, from) {
 
 /* beat persistence */
 const beatTimers = new Map(), beatSaved = new Map();
-function savedSnap(b) { return { purpose: b.purpose || '', verbs: new Map((b.verbs || []).map(g => [g.id, g.verb || ''])) }; }
+function savedSnap(b) { return { purpose: b.purpose || '', memo: b.memo || '', verbs: new Map((b.verbs || []).map(g => [g.id, g.verb || ''])) }; }
 function saveBeatSoon(id, after) { clearTimeout(beatTimers.get(id)); beatTimers.set(id, setTimeout(() => { saveBeatNow(id); if (after) after(); }, 800)); }
 function saveBeatNow(id) {
   clearTimeout(beatTimers.get(id)); beatTimers.delete(id);
   const b = P.beats.get(id); if (!b) return;
   const prev = beatSaved.get(id) || savedSnap({});
   if ((b.purpose || '') !== prev.purpose) log('beat_edit', { beatId: id, field: 'purpose', before: prev.purpose, after: b.purpose || '' });
+  if ((b.memo || '') !== (prev.memo || '')) log('beat_edit', { beatId: id, field: 'memo', before: prev.memo || '', after: b.memo || '' });
   for (const g of b.verbs || []) { const before = prev.verbs.get(g.id); if (before !== undefined && before !== (g.verb || '')) log('verb_edit', { beatId: id, groupId: g.id, before, after: g.verb || '' }); }
   beatSaved.set(id, savedSnap(b));
   b.updatedAt = now(); write(ref('beats', id), strip(b)); touchActive();
@@ -1051,7 +1058,7 @@ function decideMenu(logIt = true) {
 function createBeat() {
   const s = P.sel; if (!s) return;
   const sc = curScript();
-  const b = { id: rid(), mode: curKind(), sceneId: s.sceneId, range: { start: s.start, end: s.end }, quote: '', raw: '', purpose: '', verbs: [], createdAt: now(), updatedAt: now() };
+  const b = { id: rid(), mode: curKind(), sceneId: s.sceneId, range: { start: s.start, end: s.end }, quote: '', raw: '', purpose: '', memo: '', verbs: [], createdAt: now(), updatedAt: now() };
   b.quote = beatQuoteIn(sc, b); b.raw = quoteIn(sc, b.sceneId, b.range, '\n');
   P.beats.set(b.id, b); beatSaved.set(b.id, savedSnap(b)); write(ref('beats', b.id), strip(b)); touchActive();
   log('beat_create', { beatId: b.id, sceneId: b.sceneId, range: b.range, quote: b.quote });
@@ -1122,6 +1129,14 @@ document.addEventListener('click', e => {
     log('task_start', {}); flush();
     resetUi(); P.sel = null; saveUiSoon(); renderParticipant(); return;
   }
+  if (act === 'finishTask') {
+    if (locked() || !armConfirm(t, '한 번 더 누르면 완료')) return;
+    flushAllEdits();
+    P.run.phase = 'done'; P.run.phaseChangedAt = now(); P.run.finishedBy = 'participant';
+    write(P.runRef, { phase: 'done', phaseChangedAt: P.run.phaseChangedAt, finishedBy: 'participant' }, 'update');
+    log('task_finish', { by: 'participant' }); flush();
+    P.sel = null; renderParticipant(); return;
+  }
   if (act === 'agentToggle') { flushAllEdits(); P.ui.agentOpen = !P.ui.agentOpen; log(P.ui.agentOpen ? 'agent_open' : 'agent_close', {}); saveUiSoon(); if (P.ui.agentOpen) markShown(); renderTop(); renderAgent(); return; }
   const j = e.target.closest('[data-jscene]'); if (j) { openScene(j.dataset.jscene, 'journey'); return; }
   if (!locked()) {
@@ -1138,6 +1153,7 @@ document.addEventListener('input', e => {
   if (MODE !== 'participant' || locked()) return;
   const t = e.target;
   if (t.dataset.purpose) { const b = beatOf(t.dataset.purpose); if (!b) return; b.purpose = t.value; saveBeatSoon(b.id); return; }
+  if (t.dataset.memo) { const b = beatOf(t.dataset.memo); if (!b) return; b.memo = t.value; saveBeatSoon(b.id); return; }
   if (t.dataset.verbnew) {
     // first typing in the empty field creates a verb not yet tied to sentences
     const b = beatOf(t.dataset.verbnew); if (!b) return; fitInput(t);
@@ -1725,9 +1741,10 @@ function renderLive() {
   const bbox = b => {
     const sn = beatSnapIn(sc, b, om);
     return `<div class="mbox${fresh(b.id)}"><div class="h"><b style="color:var(--ink)">${esc(sn.label)}</b><span>${esc(sn.where)}</span>${isComplete(b) ? '<span class="phase done">완료</span>' : ''}${nodeSet.has(b.id) ? '<span class="phase">캔버스</span>' : ''}${b.detached ? '<span class="phase">노트에서 글귀 사라짐</span>' : ''}</div>
-      <div class="p">${sn.purpose ? '목적 · ' + esc(sn.purpose) : '<span class="muted" style="font-size:13px">목적 없음</span>'}</div>
-      <div class="muted" style="font-size:12px">${esc(sn.quote)}</div>
-      ${sn.verbs.length ? `<ul>${sn.verbs.map(v => `<li><b>${v.verb ? esc(v.verb) : '<span class="muted">(동사 비어 있음)</span>'}</b> — ${esc(v.sentences.join(' '))}</li>`).join('')}</ul>` : ''}</div>`;
+      <dl class="bkv"><dt>원본 대사</dt><dd>${esc(sn.quote) || '<span class="muted">-</span>'}</dd>
+      <dt>목적</dt><dd>${sn.purpose ? esc(sn.purpose) : '<span class="muted">없음</span>'}</dd>
+      <dt>행동동사</dt><dd>${sn.verbs.length ? `<ul>${sn.verbs.map(v => `<li><b>${v.verb ? esc(v.verb) : '<span class="muted">(동사 비어 있음)</span>'}</b>${v.sentences.length ? ' — ' + esc(v.sentences.join(' ')) : ''}</li>`).join('')}</ul>` : '<span class="muted">없음</span>'}</dd>
+      <dt>메모</dt><dd>${sn.memo ? esc(sn.memo) : '<span class="muted">없음</span>'}</dd></dl></div>`;
   };
   const groups = [{ id: BACKSTORY, title: 'Backstory' }].concat(sc ? sc.scenes : []);
   const journey = groups.map(g => { const l = bAll.filter(b => b.sceneId === g.id); return `<span${u.sceneId === g.id ? ' style="outline:1px solid var(--accent)"' : ''}>${esc(sceneShortIn(sc, g.id))} 비트 ${l.length}${l.length ? ` · 완료 ${l.filter(isComplete).length}` : ''}</span>`; }).join('');
@@ -1748,7 +1765,7 @@ function surveyBox() {
   return `<div class="mbox"><div class="h">${sv.submittedAt ? '<span class="phase done">제출함</span>' : '<span class="phase task">응답 중</span>'}<span>${Object.keys(sv.answers || {}).length}/${total}문항</span></div></div>`;
 }
 const EV = {
-  session_join: '입장', task_start: '과제 시작', screen_switch: '화면 전환', scene_open: 'Journey 이동', viewport: '보는 줄',
+  session_join: '입장', task_start: '과제 시작', task_finish: '해석 완료', screen_switch: '화면 전환', scene_open: 'Journey 이동', viewport: '보는 줄',
   beat_select_open: '범위 선택', beat_inner_select_open: '비트 안 선택', beat_overlap_rejected: '겹치는 선택', beat_create: '비트 생성', beat_open: '비트 보기', beat_edit: '목적 수정', beat_delete: '비트 삭제',
   verb_assign: '행동동사 문장 지정', verb_edit: '행동동사 수정', verb_remove: '행동동사 제거', backstory_edit: 'Backstory 노트 수정',
   node_place: '노드 놓기', node_move: '노드 이동', node_remove: '노드 빼기', link_create: '연결', link_delete: '연결 삭제',
@@ -1802,7 +1819,7 @@ async function exportRun(r, kind) {
   try {
     const all = await gatherRun(r);
     let filename, data;
-    if (kind === 'json') { filename = `${r.code}_session.json`; data = JSON.stringify({ exportedAt: new Date().toISOString(), code: r.code, specVersion: 'phase1-v8', ...all }, null, 2); }
+    if (kind === 'json') { filename = `${r.code}_session.json`; data = JSON.stringify({ exportedAt: new Date().toISOString(), code: r.code, specVersion: 'phase1-v3.2', ...all }, null, 2); }
     else {
       const t0 = all.run.taskStartAt || null;
       const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
