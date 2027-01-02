@@ -32,7 +32,7 @@ Artifact db와 경로가 같다. 각 문서는 전체 JSON을 `_j` 필드에 담
 1. **Firebase 프로젝트** `actconnect-p3`(Spark). 웹 앱 등록 → 설정값을 `firebase-config.js`에.
 2. **Authentication** › 로그인 방법: 익명, Google 사용 설정. 설정 › 승인된 도메인에 `vivi827.github.io` 추가.
 3. **Firestore** 데이터베이스(Standard, `asia-northeast3` 서울).
-4. **연구자 등록**: `?console` 주소에서 구글 로그인 → "등록되지 않은 계정" 화면의 UID를 `firestore.rules`의 `["RESEARCHER_UID"]` 자리에 넣고(여러 명이면 쉼표로), 콘솔 › Firestore › 규칙에 붙여 넣어 게시 → 새로고침.
+4. **연구자 등록**: `?console` 주소에서 구글 로그인 → "등록되지 않은 계정" 화면의 UID를 `firestore.rules`의 `["RESEARCHER_UID"]` 자리에 넣고(여러 명이면 쉼표로), 콘솔 › Firestore › 규칙에 붙여 넣어 게시 → 새로고침. 아직 로그인한 적 없는 사람은 규칙의 `owner()`에 `request.auth.token.email_verified == true && request.auth.token.email in ["주소"]`를 더해 구글 계정 주소로 등록할 수 있다. 실제 UID·주소는 이 공개 저장소에 적지 않고 Firebase 콘솔에만 둔다.
 5. **데이터 넣기**: 콘솔이 열리면 `config/script`·`config/settings`·`config/survey`(`../data/study-config.json`)와 응답 풀을 넣는다. Artifact에서 쓰던 값을 옮길 때는 연구자 콘솔 페이지의 개발자 도구에서 `claude.use('db')`로 `set`한다.
 6. **참여자 코드·비밀번호**는 콘솔 [코드·비밀번호]에서 새로 발급한다(Artifact와 같은 방식).
 

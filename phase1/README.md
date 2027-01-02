@@ -94,8 +94,8 @@ sessions/{uid}/runs/{code}                  {phase, taskStartAt, ui{screen, scen
 
 | 수집 항목 | 이벤트 |
 | --- | --- |
-| 공통 | `session_join`, `task_start`, `screen_switch`, `scene_open`, `journey_toggle`, `viewport` |
-| 모먼트 생성 (= 비트·Backstory) | `beat_select_open`, `beat_create`, `beat_overlap_rejected`, `beat_open`, `beat_edit`(목적, before/after), `beat_reselect_start`, `beat_range_change`, `beat_select_cancel`, `beat_delete`, `backstory_select_open`, `backstory_compose_open`, `backstory_create`, `backstory_edit`, `backstory_delete`, `backstory_evidence_open` |
+| 공통 | `session_join`, `task_start`, `task_finish`, `screen_switch`, `scene_open`, `journey_toggle`, `viewport` |
+| 모먼트 생성 (= 비트·Backstory) | `beat_select_open`, `beat_create`, `beat_overlap_rejected`, `beat_open`, `beat_edit`(목적·메모, before/after), `beat_reselect_start`, `beat_range_change`, `beat_select_cancel`, `beat_delete`, `backstory_select_open`, `backstory_compose_open`, `backstory_create`, `backstory_edit`, `backstory_delete`, `backstory_evidence_open` |
 | 비트 안 해석 | `beat_inner_select_open`, `verb_assign`, `verb_edit`(before/after), `verb_remove`, `beat_memo_create`, `beat_memo_edit`(before/after), `beat_memo_delete` |
 | 연결 | `node_place`, `node_move`, `node_remove`, `link_create`, `link_delete` |
 | 캐릭터 해석 작성 | `interp_create`, `interp_edit`(name·body, before/after), `interp_select`, `interp_delete` |
