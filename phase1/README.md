@@ -72,6 +72,7 @@
 config/script | practice | settings | survey  모두 읽기, 소유자만 쓰기 (survey: 사후 설문 문항·척도)
 access/{code}                               참여 가능 이상 읽기, 소유자만 쓰기  {salt, iter, hash, issuedAt}  비밀번호 PBKDF2 해시(원문 저장 안 함)
 sync/settings · sync/r-{uid}-{code}         소유자만  구글 시트 링크·켜짐 여부, 참여자별 탭·마지막으로 보낸 이벤트 묶음
+sync/survey-index                           소유자만  시트 '사후 설문' 탭에서 참여자별 행 번호
 pool/{cardId}                               소유자만  {type: reference|fallback, title, play, character, sourceType, branch, polarity, summary, quote, sourceUrl, keywords[], tags[]}
 wizardlog/{id}                              소유자만  {runKey, t, kind: marker|choice|phase, label, note}
 sessions/{uid}                              {activeCode}

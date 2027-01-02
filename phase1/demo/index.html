@@ -344,6 +344,14 @@ select{appearance:none;-webkit-appearance:none;padding-right:36px;cursor:pointer
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 12px}
 .kv div{background:var(--paper);border-radius:6px;padding:6px 8px}
+.svt-wrap{overflow:auto;margin:0 0 10px;border:1px solid var(--rule);border-radius:6px}
+.svt{border-collapse:collapse;font-size:12px;white-space:nowrap;width:max-content;min-width:100%}
+.svt th,.svt td{border-bottom:1px solid var(--rule);border-right:1px solid var(--rule);padding:4px 7px;text-align:center}
+.svt thead th{background:var(--paper);position:sticky;top:0;cursor:help}
+.svt td.l,.svt th.l{text-align:left}
+.svt tfoot th{background:var(--paper);font-weight:600}
+.svq{font-size:12px;margin:4px 0 0;padding-left:20px}
+.svq li{margin:2px 0}
 .kv dt{font-size:11px;color:var(--muted)}
 .kv dd{margin:0;font-weight:500}
 .sec{margin:14px 0 6px;font-size:12px;letter-spacing:.06em;color:var(--muted);font-weight:600}
@@ -1555,22 +1563,25 @@ const Z = {
   runs: new Map(), pending: new Map(), uidUnsubs: new Map(), runUnsubs: new Map(), unsubs: [],
   sel: null, selUnsubs: [], d: null, pool: new Map(), tab: 'live', selReq: null, picked: new Set(),
   f: { branch: '', polarity: '', src: '', q: '' }, sound: false, tl: null, tlFilter: 'all', fresh: new Map(), markerNote: '',
-  access: new Map(), accessOpen: false, issued: null
+  access: new Map(), accessOpen: false, issued: null, svOpen: false
 };
+/* post-survey table: one row per participant, live while the panel is open */
+const SVT = { unsubs: new Map(), data: new Map(), timer: null };
 const ZCOLS = ['beats', 'nodes', 'interps', 'links', 'notes', 'requests', 'responses', 'decisions', 'survey'];
 function runKey(r) { return r.uid + '/' + r.code; }
 function runBase(r) { return r.rid ? db.doc('gruns/' + r.rid) : db.doc(`sessions/${r.uid}/runs/${r.code}`); }
 function startWizard() {
   MODE = 'wizard'; flush();
   root.innerHTML = `<div class="wz"><header class="wz-h"><h1>Act &amp; Connect <span>· 위저드 콘솔</span></h1><span class="spacer"></span>
-    <button type="button" id="zSound" aria-pressed="false">알림음 꺼짐</button><span id="zSync" class="muted" style="font-size:12px"></span><button type="button" id="zSheet">시트 기록</button><button type="button" id="zAccess">코드·비밀번호</button><button type="button" id="zPreview">참여자 화면 미리보기</button>${window.ActConnectDemo ? '<button type="button" id="zDemoReset" class="danger">데모 초기화</button>' : ''}</header>
+    <button type="button" id="zSound" aria-pressed="false">알림음 꺼짐</button><span id="zSync" class="muted" style="font-size:12px"></span><button type="button" id="zSurvey">사후 설문</button><button type="button" id="zSheet">시트 기록</button><button type="button" id="zAccess">코드·비밀번호</button><button type="button" id="zPreview">참여자 화면 미리보기</button>${window.ActConnectDemo ? '<button type="button" id="zDemoReset" class="danger">데모 초기화</button>' : ''}</header>
     <section class="panel" aria-label="세션 목록"><div class="panel-h">세션</div><div class="panel-b" id="zList"></div></section>
     <section class="panel" aria-label="선택한 세션"><div id="zMain" style="display:flex;flex-direction:column;min-height:0;height:100%"></div></section>
     <section class="panel" aria-label="요청과 응답 풀"><div id="zRight" style="display:flex;flex-direction:column;min-height:0;height:100%"></div></section></div>`;
   $('#zSound').onclick = e => { Z.sound = !Z.sound; e.target.textContent = Z.sound ? '알림음 켜짐' : '알림음 꺼짐'; e.target.setAttribute('aria-pressed', Z.sound); if (Z.sound) beep(); };
   $('#zPreview').onclick = () => { stopWizard(); startParticipant(true); };
-  $('#zAccess').onclick = () => { Z.accessOpen = !Z.accessOpen; Z.issued = null; SY.open = false; renderZMain(); };
-  $('#zSheet').onclick = () => { SY.open = !SY.open; Z.accessOpen = false; Z.issued = null; renderZMain(); };
+  $('#zAccess').onclick = () => { Z.accessOpen = !Z.accessOpen; Z.issued = null; SY.open = false; svtClose(); renderZMain(); };
+  $('#zSheet').onclick = () => { SY.open = !SY.open; Z.accessOpen = false; Z.issued = null; svtClose(); renderZMain(); };
+  $('#zSurvey').onclick = () => { const open = !Z.svOpen; SY.open = false; Z.accessOpen = false; Z.issued = null; svtClose(); Z.svOpen = open; renderZMain(); };
   Z.unsubs.push(db.doc('sync/settings').onSnapshot(sn => { SY.settings = sn.exists ? sn.data() : null; syncKick(); if (SY.open) renderZMain(); }, () => {}));
   Z.unsubs.push(db.collection('access').onSnapshot(s => { Z.access = new Map(s.docs.map(d => [d.id, d.data()])); if (Z.accessOpen) renderZMain(); }, () => {}));
   const dr = $('#zDemoReset'); if (dr) dr.onclick = () => { if (armConfirm(dr, '한 번 더 누르면 초기화')) window.ActConnectDemo.reset(); };
@@ -1591,7 +1602,7 @@ function stopWizard() {
   Z.runUnsubs.forEach(u => u()); Z.runUnsubs.clear();
   Z.selUnsubs.forEach(u => u()); Z.selUnsubs = [];
   Z.runs.clear(); Z.pending.clear(); Z.sel = null; Z.d = null; Z.selReq = null; Z.picked.clear(); Z.issued = null; Z.accessOpen = false;
-  syncStopAll(); SY.open = false;
+  syncStopAll(); SY.open = false; svtClose();
 }
 function onRuns(u, snap, guest = false) {
   const seen = new Set();
@@ -1608,6 +1619,7 @@ function onRuns(u, snap, guest = false) {
   for (const k of [...Z.runs.keys()]) if ((guest ? k.startsWith('g-') : k.startsWith(u + '/')) && !seen.has(k)) { Z.runs.delete(k); syncDrop(k); const un = Z.runUnsubs.get(k); if (un) { un(); Z.runUnsubs.delete(k); } if (Z.sel === k) selectRun(null); }
   renderList();
   if (Z.sel && Z.runs.has(Z.sel)) { renderZHead(); renderLive(); }
+  if (Z.svOpen) renderZMain();
 }
 let audioCtx = null;
 function beep() { try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = 880; g.gain.value = 0.08; o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.18); } catch (e) {} }
@@ -1619,7 +1631,7 @@ function renderList() {
 }
 document.addEventListener('click', e => { if (MODE !== 'wizard') return; const b = e.target.closest('[data-run]'); if (b) selectRun(b.dataset.run); });
 function selectRun(k) {
-  Z.selUnsubs.forEach(u => u()); Z.selUnsubs = []; Z.sel = k; Z.selReq = null; Z.picked.clear(); Z.tl = null; Z.fresh.clear(); if (k) { Z.accessOpen = false; Z.issued = null; SY.open = false; }
+  Z.selUnsubs.forEach(u => u()); Z.selUnsubs = []; Z.sel = k; Z.selReq = null; Z.picked.clear(); Z.tl = null; Z.fresh.clear(); if (k) { Z.accessOpen = false; Z.issued = null; SY.open = false; svtClose(); }
   Z.d = { events: [] }; ZCOLS.forEach(c => { Z.d[c] = new Map(); });
   renderList();
   if (!k) { renderZMain(); renderRight(); return; }
@@ -1641,6 +1653,7 @@ function renderZMain() {
   const el = $('#zMain'); if (!el) return;
   if (SY.open) { renderSheet(el); return; }
   if (Z.accessOpen) { renderAccess(el); return; }
+  if (Z.svOpen) { renderSurveyTable(el); return; }
   const r = selRun();
   if (!r) { el.innerHTML = `<div class="panel-h">세션</div><div class="panel-b"><p class="muted">왼쪽에서 세션을 고르세요.</p>${!cfg.script ? '<p class="muted">아직 config/script가 없습니다. 참여자 화면에는 "연구 준비 중입니다"가 보입니다.</p>' : ''}</div>`; return; }
   el.innerHTML = `<div class="panel-h" id="zHead"></div>
@@ -1689,9 +1702,9 @@ function syncDrop(k) { const R = SY.runs.get(k); if (!R) return; R.unsubE && R.u
 function syncStopAll() { for (const k of [...SY.runs.keys()]) syncDrop(k); SY.tabs = null; }
 async function syncRun(r) {
   const k = runKey(r); if (SY.runs.has(k)) { SY.runs.get(k).r = r; return; }
-  const R = { r, lastSeq: 0, tab: null, rows: 0, surveyJson: null, batches: [], survey: null, busy: false, ready: false, err: '', lastAt: 0, timer: null };
+  const R = { r, lastSeq: 0, tab: null, rows: 0, surveyJson: null, summaryJson: null, batches: [], survey: null, busy: false, ready: false, err: '', lastAt: 0, timer: null };
   SY.runs.set(k, R);
-  try { const d = await syncRef(r).get(); if (d.exists) { const x = d.data(); Object.assign(R, { lastSeq: x.lastSeq || 0, tab: x.tab || null, rows: x.rows || 0, surveyJson: x.surveyJson || null, lastAt: x.updatedAt || 0 }); } } catch (e) {}
+  try { const d = await syncRef(r).get(); if (d.exists) { const x = d.data(); Object.assign(R, { lastSeq: x.lastSeq || 0, tab: x.tab || null, rows: x.rows || 0, surveyJson: x.surveyJson || null, summaryJson: x.summaryJson || null, lastAt: x.updatedAt || 0 }); } } catch (e) {}
   if (SY.runs.get(k) !== R) return;
   R.ready = true;
   const base = runBase(r);
@@ -1716,12 +1729,30 @@ async function ensureTab(R) {
   }
   R.tab = want;
 }
+// the '사후 설문' tab keeps one row per participant (row numbers in sync/survey-index) so the answers sit side by side
+const SV_TAB = '사후 설문';
+function colL(n) { let x = ''; while (n > 0) { const m = (n - 1) % 26; x = String.fromCharCode(65 + m) + x; n = Math.floor((n - 1) / 26); } return x; }
+async function writeSurveySummary(R, sv) {
+  const items = (cfg.survey && cfg.survey.items) || [];
+  const head = ['참가 번호', '상태', '제출 시각', '응답 수'].concat(items.map(it => it.id)); const last = colL(head.length);
+  if (!SY.tabs.has(SV_TAB)) {
+    await callGS('update_spreadsheet', { spreadsheetId: sid(), requests: [{ addSheet: { properties: { title: SV_TAB, gridProperties: { frozenRowCount: 1 } } } }] });
+    SY.tabs.add(SV_TAB);
+    await callGS('update_values', { spreadsheetId: sid(), range: `${qTab(SV_TAB)}!A1:${last}1`, values: [head] });
+  }
+  if (!SY.sidx) { let d = null; try { d = await db.doc('sync/survey-index').get(); } catch (e) {} SY.sidx = (d && d.exists && d.data().rows) || {}; }
+  const k = runKey(R.r); let row = SY.sidx[k];
+  if (!row) { const used = Object.values(SY.sidx); row = (used.length ? Math.max(...used) : 1) + 1; SY.sidx[k] = row; await db.doc('sync/survey-index').set({ rows: SY.sidx, updatedAt: now() }); }
+  const a = sv.answers || {};
+  const line = [R.r.code, sv.submittedAt ? '제출' : '응답 중', localTs(sv.submittedAt), Object.keys(a).length].concat(items.map(it => a[it.id] == null ? '' : a[it.id]));
+  await callGS('update_values', { spreadsheetId: sid(), range: `${qTab(SV_TAB)}!A${row}:${last}${row}`, values: [line] });
+}
 async function pumpRun(R) {
   if (R.busy || !R.ready || R.err || SY.err || !syncOn() || !SY.mcp) return;
   const batches = R.batches.filter(b => (b.seq || 0) > R.lastSeq).sort((a, b) => a.seq - b.seq);
   const sv = R.survey && (cfg.survey && (cfg.survey.items || []).length) ? R.survey : null;
   const svJson = sv ? JSON.stringify([sv.answers || {}, sv.submittedAt || null]) : null;
-  if (!batches.length && (!svJson || svJson === R.surveyJson)) return;
+  if (!batches.length && (!svJson || (svJson === R.surveyJson && svJson === R.summaryJson))) return;
   R.busy = true; renderSyncBadge();
   try {
     await ensureTab(R);
@@ -1731,8 +1762,9 @@ async function pumpRun(R) {
       R.lastSeq = batches[batches.length - 1].seq; R.rows += rows.length;
     }
     if (svJson && svJson !== R.surveyJson) { const v = surveyRows(sv); await callGS('update_values', { spreadsheetId: sid(), range: `${qTab(R.tab)}!H1:K${v.length}`, values: v }); R.surveyJson = svJson; }
+    if (svJson && svJson !== R.summaryJson) { await writeSurveySummary(R, sv); R.summaryJson = svJson; }
     R.lastAt = now();
-    await syncRef(R.r).set({ uid: R.r.uid, code: R.r.code, tab: R.tab, lastSeq: R.lastSeq, rows: R.rows, surveyJson: R.surveyJson, updatedAt: R.lastAt });
+    await syncRef(R.r).set({ uid: R.r.uid, code: R.r.code, tab: R.tab, lastSeq: R.lastSeq, rows: R.rows, surveyJson: R.surveyJson, summaryJson: R.summaryJson, updatedAt: R.lastAt });
   } catch (e) { syncFail(R, e); }
   R.busy = false; renderSyncBadge(); if (SY.open) renderZMain();
   if (!R.err && !SY.err) setTimeout(() => pumpRun(R), 300);
@@ -1752,7 +1784,7 @@ function renderSheet(el) {
       ${st.spreadsheetId ? `<p style="margin:0 0 10px"><a href="https://docs.google.com/spreadsheets/d/${esc(st.spreadsheetId)}/edit" target="_blank" rel="noopener">시트 열기 ↗</a></p>` : ''}
       <div class="markers" style="margin-bottom:10px"><b>${on ? '기록 켜짐' : '기록 꺼짐'}</b><button type="button" class="${on ? '' : 'pri'}" data-sact="toggle" ${st.spreadsheetId ? '' : 'disabled title="먼저 링크를 저장하세요"'}>${on ? '기록 멈추기' : '기록 시작'}</button>${SY.err || list.some(R => R.err) ? '<button type="button" data-sact="retry">다시 시도</button>' : ''}</div>
       ${SY.err ? `<div class="banner danger" style="text-align:left;border-radius:6px;margin-bottom:10px">${esc(SY.err)}</div>` : ''}
-      <p class="muted" style="font-size:12px;margin:0 0 8px">이 콘솔이 열려 있는 동안 참여자 코드마다 탭을 만들어 이벤트(A–F열)와 사후 설문(H–K열)을 씁니다. 참여자 화면의 기록은 약 10초마다 들어옵니다. 콘솔을 닫았다 다시 열면 빠진 기록부터 이어서 씁니다. 연구자 미리보기 기록과 비밀번호는 보내지 않습니다. 시트에 들어간 기록은 콘솔에서 세션 데이터를 삭제해도 남습니다.</p>
+      <p class="muted" style="font-size:12px;margin:0 0 8px">이 콘솔이 열려 있는 동안 참여자 코드마다 탭을 만들어 이벤트(A–F열)와 사후 설문(H–K열)을 씁니다. 사후 설문은 '사후 설문' 탭에도 참여자별 한 줄로 모읍니다. 참여자 화면의 기록은 약 10초마다 들어옵니다. 콘솔을 닫았다 다시 열면 빠진 기록부터 이어서 씁니다. 연구자 미리보기 기록과 비밀번호는 보내지 않습니다. 시트에 들어간 기록은 콘솔에서 세션 데이터를 삭제해도 남습니다.</p>
       <div class="sec">참여자 ${list.length}</div>
       ${list.length ? list.map(R => `<div class="acc-row"><b class="mono">${esc(R.r.code)}</b><span class="muted">탭 ${esc(R.tab || '-')} · ${R.rows}행${R.lastAt ? ' · ' + esc(localTs(R.lastAt)) : ''}</span><span class="spacer" style="flex:1"></span>${R.busy ? '<span class="muted">쓰는 중…</span>' : ''}${R.err ? `<span style="color:var(--danger)">${esc(R.err)}</span>` : ''}</div>`).join('') : `<p class="muted">${on ? '아직 입장한 참여자가 없습니다.' : '기록을 켜면 여기에 참여자별 상태가 보입니다.'}</p>`}
     </div>`;
@@ -1830,6 +1862,43 @@ function renderLive() {
     <div class="sec">비트 ${bAll.length} · 완료 ${bAll.filter(isComplete).length}</div>${beatSecs || '<p class="muted">없음</p>'}
     <div class="sec">최근 이벤트 (최대 10초 지연)</div><div class="evlist">${Z.d.events.map(ev => `<div><span>${new Date(ev.t).toLocaleTimeString('ko-KR', { hour12: false })}</span><span>${esc(evLabel(ev))}</span></div>`).join('') || '<span class="muted">없음</span>'}</div>`;
 }
+function svtRuns() { return [...Z.runs.values()].filter(r => r.uid !== uid).sort((a, b) => a.code.localeCompare(b.code) || (a.createdAt || 0) - (b.createdAt || 0)); }
+function svtClose() { Z.svOpen = false; SVT.unsubs.forEach(u => u()); SVT.unsubs.clear(); SVT.data.clear(); clearTimeout(SVT.timer); }
+function svtSubscribe() {
+  const keys = new Set();
+  for (const r of svtRuns()) { const k = runKey(r); keys.add(k); if (SVT.unsubs.has(k)) continue;
+    SVT.unsubs.set(k, runBase(r).collection('survey').doc('post').onSnapshot(sn => { SVT.data.set(k, sn.exists ? sn.data() : null); clearTimeout(SVT.timer); SVT.timer = setTimeout(() => { if (Z.svOpen) renderZMain(); }, 250); }, () => {})); }
+  for (const [k, u] of SVT.unsubs) if (!keys.has(k)) { u(); SVT.unsubs.delete(k); SVT.data.delete(k); }
+}
+const svtItems = () => (cfg.survey && cfg.survey.items) || [];
+function svtRow(r, sv) { const a = (sv && sv.answers) || {}; return { code: r.code, status: !sv ? '미응답' : sv.submittedAt ? '제출' : '응답 중', at: sv && sv.submittedAt ? localTs(sv.submittedAt) : '', n: Object.keys(a).length, a }; }
+function renderSurveyTable(el) {
+  svtSubscribe();
+  const items = svtItems(); const rows = svtRuns().map(r => svtRow(r, SVT.data.get(runKey(r))));
+  const done = rows.filter(x => x.status === '제출');
+  const mean = it => { const v = done.map(x => x.a[it.id]).filter(x => typeof x === 'number'); return v.length ? (v.reduce((p, c) => p + c, 0) / v.length).toFixed(2) : ''; };
+  el.innerHTML = `<div class="panel-h">사후 설문<span class="spacer" style="flex:1"></span><button type="button" data-vact="csv" ${rows.length ? '' : 'disabled'}>CSV 내려받기</button><button type="button" data-vact="close">닫기</button></div>
+    <div class="panel-b">
+      <p class="muted" style="font-size:12px;margin:0 0 8px">참여자별 응답(1~7점)이 실시간으로 채워집니다. 문항 번호에 마우스를 올리면 문항 내용이 보입니다. 연구자 미리보기 기록은 빠져 있습니다.</p>
+      ${!items.length ? '<p class="muted">config/survey가 없습니다.</p>' : !rows.length ? '<p class="muted">아직 입장한 참여자가 없습니다.</p>' : `<div class="svt-wrap"><table class="svt"><thead><tr><th class="l">참가 번호</th><th>상태</th><th>제출 시각</th><th>응답</th>${items.map(it => `<th title="${esc(it.id + '. ' + it.text)}">${esc(it.id)}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map(x => `<tr><td class="l mono">${esc(x.code)}</td><td>${x.status === '제출' ? '<span class="phase done">제출</span>' : x.status === '응답 중' ? '<span class="phase task">응답 중</span>' : '<span class="muted">미응답</span>'}</td><td class="mono">${esc(x.at)}</td><td class="mono">${x.n}/${items.length}</td>${items.map(it => `<td class="mono">${x.a[it.id] == null ? '' : esc(String(x.a[it.id]))}</td>`).join('')}</tr>`).join('')}</tbody>
+        <tfoot><tr><th class="l" colspan="4">평균 (제출 ${done.length}명)</th>${items.map(it => `<th class="mono">${mean(it)}</th>`).join('')}</tr></tfoot></table></div>`}
+      ${items.length ? `<details><summary class="muted" style="font-size:12px;cursor:pointer">문항 보기</summary><ol class="svq">${items.map(it => `<li value="${esc(String(it.id).replace(/\D/g, '') || '')}"><b>${esc(it.id)}</b> ${esc(it.text)}</li>`).join('')}</ol></details>` : ''}
+    </div>`;
+}
+function svtCsv() {
+  const items = svtItems(); const q = v => { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const lines = [['참가 번호', '상태', '제출 시각', '응답 수'].concat(items.map(it => it.id)).map(q).join(',')];
+  for (const r of svtRuns()) { const x = svtRow(r, SVT.data.get(runKey(r))); lines.push([x.code, x.status, x.at, x.n].concat(items.map(it => x.a[it.id] == null ? '' : x.a[it.id])).map(q).join(',')); }
+  lines.push(''); lines.push(['문항', '내용'].map(q).join(',')); for (const it of items) lines.push([it.id, it.text].map(q).join(','));
+  return '\ufeff' + lines.join('\r\n') + '\r\n';
+}
+document.addEventListener('click', async e => {
+  if (MODE !== 'wizard') return;
+  const t = e.target.closest('[data-vact]'); if (!t) return;
+  if (t.dataset.vact === 'close') { svtClose(); renderZMain(); return; }
+  if (t.dataset.vact === 'csv') { if (!downloads) { toast('내려받기를 쓸 수 없습니다'); return; } const d = new Date(); const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; await downloads.save({ filename: `사후설문_${stamp}.csv`, data: svtCsv() }).catch(() => toast('내려받지 못했습니다')); }
+});
 function surveyBox() {
   const sv = Z.d && Z.d.survey && Z.d.survey.get('post'); const total = ((cfg.survey && cfg.survey.items) || []).length;
   if (!sv) return '<p class="muted">아직 없음</p>';
@@ -1837,7 +1906,7 @@ function surveyBox() {
 }
 const EV = {
   session_join: '입장', task_start: '과제 시작', task_finish: '해석 완료', screen_switch: '화면 전환', scene_open: 'Journey 이동', viewport: '보는 줄',
-  beat_select_open: '범위 선택', beat_inner_select_open: '비트 안 선택', beat_overlap_rejected: '겹치는 선택', beat_create: '비트 생성', beat_open: '비트 보기', beat_edit: '목적 수정', beat_delete: '비트 삭제',
+  beat_select_open: '범위 선택', beat_inner_select_open: '비트 안 선택', beat_overlap_rejected: '겹치는 선택', beat_create: '비트 생성', beat_open: '비트 보기', beat_edit: '비트 수정(목적·메모)', beat_delete: '비트 삭제',
   verb_assign: '행동동사 문장 지정', verb_edit: '행동동사 수정', verb_remove: '행동동사 제거', backstory_edit: 'Backstory 노트 수정',
   node_place: '노드 놓기', node_move: '노드 이동', node_remove: '노드 빼기', link_create: '연결', link_delete: '연결 삭제',
   interp_create: '해석 생성', interp_edit: '해석 수정', interp_select: '해석 선택', interp_delete: '해석 삭제',
@@ -1890,7 +1959,7 @@ async function exportRun(r, kind) {
   try {
     const all = await gatherRun(r);
     let filename, data;
-    if (kind === 'json') { filename = `${r.code}_session.json`; data = JSON.stringify({ exportedAt: new Date().toISOString(), code: r.code, specVersion: 'phase1-v3.2', ...all }, null, 2); }
+    if (kind === 'json') { filename = `${r.code}_session.json`; data = JSON.stringify({ exportedAt: new Date().toISOString(), code: r.code, specVersion: 'phase1-v3.3', ...all }, null, 2); }
     else {
       const t0 = all.run.taskStartAt || null;
       const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
