@@ -98,6 +98,7 @@ UI 표기: Character Journey, **Beats**, Scripts, Connections, Dramaturgy Agent.
 - 입장: 참여자 코드 입력(형식 `^P\d{2}$`) → `sessions/{uid}/runs/{code}` 생성, `phase='practice'`.
 - 연습: 짧은 연습 장면에서 조작을 익힌다. **20분 사용 시간 안에 포함하며 2분 이내**로 진행자가 구두 안내한다. 연습 기록은 `mode='practice'`로 분리 저장하고 과제 화면에 보이지 않는다.
 - 연구자가 `phase='task'`로 바꾸면 [과제 시작] 버튼 → 누른 시각을 `taskStartAt`과 `task_start` 이벤트로 기록하고 과제 대본으로 전환.
+- 참여자가 [해석 완료]를 두 번 누르면 `phase='done'`(`finishedBy: participant`, `task_finish`)으로 바뀌고 사후 설문으로 넘어간다. 연구자가 콘솔에서 '완료'로 바꿔도 같다.
 - `phase='done'`이면 모든 입력 잠금, "수고하셨습니다" 표시. 같은 계정으로 다음 참여자를 받기 위한 [다음 참여자 코드 입력] 유지.
 - 새로고침 시 화면, 열린 장면, 열린 비트, 캔버스 위치, 선택 상태를 복원.
 - 페이지에는 과제 설명이나 조작 안내를 넣지 않는다(구두 안내). 빈 상태의 placeholder 문구만 허용.
@@ -284,8 +285,8 @@ sessions/{uid}/runs/{code}                  {phase, taskStartAt, ui:{screen, sce
 
 | 계획서 수집 항목 | 이벤트 |
 | --- | --- |
-| (공통) 입장·단계·화면 | `session_join`, `task_start`, `screen_switch {from,to}`, `scene_open`, `journey_toggle`, `viewport`(2초 디바운스) |
-| **모먼트 생성** (= 비트·Backstory) | `beat_select_open`, `beat_create {range, quote}`, `beat_overlap_rejected`, `beat_open`, `beat_edit {field: purpose, before, after}`, `beat_reselect_start`, `beat_range_change {before, after}`, `beat_select_cancel`, `beat_delete {snapshot}`, `backstory_select_open`, `backstory_compose_open`, `backstory_create {evidence, from}`, `backstory_edit`, `backstory_delete`, `backstory_evidence_open` |
+| (공통) 입장·단계·화면 | `session_join`, `task_start`, `task_finish {by}`, `screen_switch {from,to}`, `scene_open`, `journey_toggle`, `viewport`(2초 디바운스) |
+| **모먼트 생성** (= 비트·Backstory) | `beat_select_open`, `beat_create {range, quote}`, `beat_overlap_rejected`, `beat_open`, `beat_edit {field: purpose|memo, before, after}`, `beat_reselect_start`, `beat_range_change {before, after}`, `beat_select_cancel`, `beat_delete {snapshot}`, `backstory_select_open`, `backstory_compose_open`, `backstory_create {evidence, from}`, `backstory_edit`, `backstory_delete`, `backstory_evidence_open` |
 | 비트 안 해석 | `beat_inner_select_open`, `verb_assign {sentences}`, `verb_edit {before, after}`, `verb_remove {reason}`, `beat_memo_create {quote}`, `beat_memo_edit {before, after}`, `beat_memo_delete` |
 | **연결** | `node_place`, `node_move`, `node_remove`, `link_create`, `link_delete` |
 | **캐릭터 해석 작성** | `interp_create`, `interp_edit {field: name|body, before, after}`, `interp_select`, `interp_delete` |
